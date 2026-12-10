@@ -2,45 +2,822 @@
 <html lang="ru">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <title>Волшебные помпончики для Даши</title>
-    <!-- Подключаем Tailwind CSS для адаптивного интерфейса -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Подключаем округлый дружелюбный шрифт Nunito -->
-    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='28' fill='%23F59E0B'/%3E%3Ctext x='32' y='44' text-anchor='middle' font-size='36'%3E%F0%9F%8C%9F%3C/text%3E%3C/svg%3E">
     <style>
+        :root {
+            --bg-top: #FFF8EB;
+            --bg-bottom: #FFEED6;
+            --card-bg: #FFFDF8;
+            --amber-100: #FEF3C7;
+            --amber-200: #FDE68A;
+            --amber-300: #FCD34D;
+            --amber-400: #FBBF24;
+            --amber-500: #F59E0B;
+            --amber-700: #B45309;
+            --amber-800: #92400E;
+            --amber-900: #78350F;
+            --amber-950: #451A03;
+            --font-main: 'Nunito', 'Fredoka', 'Varela Round', ui-rounded, 'SF Pro Rounded', 'Segoe UI', system-ui, sans-serif;
+        }
+
         * {
             box-sizing: border-box;
             user-select: none;
             -webkit-user-select: none;
             -webkit-touch-callout: none;
+            -webkit-tap-highlight-color: transparent;
         }
+
         html, body {
             width: 100%;
             height: 100%;
+            height: 100dvh;
             margin: 0;
             padding: 0;
-        }
-        body {
-            font-family: 'Nunito', sans-serif;
             overflow: hidden;
-            background: linear-gradient(180deg, #FFF8EB 0%, #FFEED6 100%);
+        }
+
+        body {
+            font-family: var(--font-main);
+            background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-bottom) 100%);
+            touch-action: none;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: var(--amber-900);
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* Основной контейнер приложения */
+        #app-container {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            background: var(--card-bg);
+            overflow: hidden;
+            padding-top: env(safe-area-inset-top, 0px);
+            padding-bottom: env(safe-area-inset-bottom, 0px);
+        }
+
+        /* Рамка смартфона только на достаточно высоких и широких экранах (ПК / планшет) */
+        @media (min-width: 640px) and (min-height: 620px) {
+            body {
+                padding: 12px;
+            }
+            #app-container {
+                max-width: 448px;
+                max-height: 860px;
+                border-radius: 2.5rem;
+                border: 8px solid rgba(253, 230, 138, 0.75);
+                box-shadow: 0 25px 50px -12px rgba(120, 53, 15, 0.22);
+            }
+        }
+
+        /* Верхняя панель */
+        .app-header {
+            position: relative;
+            z-index: 10;
+            flex-shrink: 0;
+            padding: 10px 12px 6px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            background: linear-gradient(180deg, rgba(254, 243, 199, 0.85) 0%, rgba(254, 243, 199, 0) 100%);
+        }
+
+        .header-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            min-width: 0;
+        }
+
+        .greeting-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(255, 255, 255, 0.92);
+            padding: 5px 12px;
+            border-radius: 9999px;
+            border: 1.5px solid var(--amber-200);
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+            flex-shrink: 0;
+            white-space: nowrap;
+        }
+
+        .greeting-icon {
+            font-size: clamp(16px, 4.5vw, 20px);
+            line-height: 1;
+        }
+
+        .greeting-text {
+            font-weight: 900;
+            font-size: clamp(13px, 3.8vw, 16px);
+            color: var(--amber-900);
+            letter-spacing: 0.01em;
+        }
+
+        .trophy-shelf {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(255, 255, 255, 0.92);
+            padding: 5px 10px;
+            border-radius: 9999px;
+            border: 1.5px solid var(--amber-200);
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+            min-height: 34px;
+            min-width: 0;
+            cursor: pointer;
+            font-family: inherit;
+        }
+
+        .trophy-label {
+            font-size: 12px;
+            font-weight: 800;
+            color: rgba(180, 83, 9, 0.78);
+            flex-shrink: 0;
+        }
+
+        .trophies-list {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 16px;
+            line-height: 1;
+            overflow: hidden;
+            white-space: nowrap;
+        }
+
+        .trophy-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 1px;
+            flex-shrink: 0;
+        }
+
+        .trophy-count {
+            font-size: 10px;
+            font-weight: 900;
+            color: var(--amber-800);
+            background: var(--amber-100);
+            padding: 1px 4px;
+            border-radius: 9999px;
+        }
+
+        .trophy-empty {
+            opacity: 0.35;
+            font-size: 14px;
+        }
+
+        .level-selector {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: clamp(6px, 2vw, 10px);
+            flex-wrap: wrap;
+        }
+
+        .level-btn {
+            width: clamp(38px, 11.5vw, 48px);
+            height: clamp(38px, 11.5vw, 48px);
+            border-radius: 14px;
+            font-size: clamp(20px, 5.5vw, 24px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            background: rgba(255, 255, 255, 0.92);
+            border: 2px solid var(--amber-200);
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+            opacity: 0.85;
+            cursor: pointer;
+            transition: transform 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
+            padding: 0;
+            flex-shrink: 0;
+        }
+
+        .level-btn.is-active {
+            background: var(--amber-300);
+            border-color: var(--amber-500);
+            transform: scale(1.08);
+            opacity: 1;
+            box-shadow: 0 4px 10px rgba(245, 158, 11, 0.25);
+        }
+
+        .level-btn .level-done-badge {
+            position: absolute;
+            top: -4px;
+            right: -4px;
+            font-size: 11px;
+            line-height: 1;
+            background: #FFFFFF;
+            border-radius: 9999px;
+            padding: 1px;
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.15);
+        }
+
+        /* Игровая зона (flex: 1, min-height: 0 — никогда не выталкивает подвал!) */
+        #canvas-wrapper {
+            position: relative;
+            flex: 1 1 0%;
+            min-height: 0;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .toolbar {
+            position: relative;
+            z-index: 10;
+            flex-shrink: 0;
+            padding: 4px 10px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 6px;
+        }
+
+        .instrument-selector {
+            display: flex;
+            align-items: center;
+            gap: 2px;
+            background: rgba(255, 255, 255, 0.94);
+            padding: 3px;
+            border-radius: 9999px;
+            border: 2px solid var(--amber-200);
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+            flex-shrink: 0;
+        }
+
+        .inst-btn {
+            width: clamp(28px, 8vw, 34px);
+            height: clamp(28px, 8vw, 34px);
+            border-radius: 9999px;
+            border: none;
+            background: transparent;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: clamp(14px, 4vw, 17px);
+            opacity: 0.68;
+            cursor: pointer;
+            transition: transform 0.15s ease, background-color 0.15s ease, opacity 0.15s ease;
+            padding: 0;
+        }
+
+        .inst-btn.is-active {
+            background: var(--amber-300);
+            opacity: 1;
+            transform: scale(1.06);
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+        }
+
+        .mode-toggle-btn {
+            padding: 6px clamp(8px, 2.5vw, 12px);
+            border-radius: 9999px;
+            font-family: inherit;
+            font-size: clamp(11px, 3.2vw, 13px);
+            font-weight: 900;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            cursor: pointer;
+            transition: transform 0.15s ease, background-color 0.15s ease;
+            white-space: nowrap;
+            flex-shrink: 1;
+            min-width: 0;
+        }
+
+        .mode-toggle-btn.is-guided {
+            background: var(--amber-300);
+            border: 2px solid var(--amber-400);
+            color: var(--amber-950);
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+        }
+
+        .mode-toggle-btn.is-free {
+            background: rgba(255, 255, 255, 0.94);
+            border: 2px solid var(--amber-200);
+            color: var(--amber-900);
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+        }
+
+        .mode-toggle-btn:active {
+            transform: scale(0.95);
+        }
+
+        .toolbar-actions {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-shrink: 0;
+        }
+
+        .action-icon-btn {
+            width: clamp(32px, 9.5vw, 38px);
+            height: clamp(32px, 9.5vw, 38px);
+            border-radius: 9999px;
+            background: rgba(255, 255, 255, 0.94);
+            border: 2px solid var(--amber-200);
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: clamp(15px, 4.2vw, 18px);
+            cursor: pointer;
+            transition: transform 0.12s ease, opacity 0.15s ease;
+            padding: 0;
+        }
+
+        .action-icon-btn:active:not(:disabled) {
+            transform: scale(0.9);
+        }
+
+        .action-icon-btn:disabled {
+            opacity: 0.38;
+            cursor: default;
+        }
+
+        /* Холст */
+        #canvas-box {
+            position: relative;
+            flex: 1 1 0%;
+            min-height: 0;
+            width: 100%;
+        }
+
+        #gameCanvas {
+            display: block;
+            width: 100%;
+            height: 100%;
             touch-action: none;
         }
-        /* Анимация покачивания для подарка и кнопок */
+
+        /* Нижняя панель с корзиной помпончиков */
+        .app-footer {
+            position: relative;
+            z-index: 10;
+            flex-shrink: 0;
+            padding: 4px 10px 12px;
+            background: linear-gradient(0deg, rgba(254, 243, 199, 0.92) 0%, rgba(255, 251, 235, 0.72) 70%, transparent 100%);
+        }
+
+        .tray-card {
+            background: rgba(255, 255, 255, 0.96);
+            border-radius: 24px;
+            padding: 12px 10px;
+            border: 2px solid rgba(253, 230, 138, 0.85);
+            box-shadow: 0 8px 20px rgba(180, 83, 9, 0.12);
+        }
+
+        #pompom-tray {
+            display: flex;
+            align-items: center;
+            justify-content: space-evenly;
+            gap: clamp(6px, 2vw, 12px);
+        }
+
+        .pom-btn {
+            position: relative;
+            width: clamp(36px, 11.5vw, 54px);
+            height: clamp(36px, 11.5vw, 54px);
+            aspect-ratio: 1 / 1;
+            flex-shrink: 0;
+            border-radius: 9999px;
+            border: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            padding: 0;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+            transition: transform 0.15s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.15s;
+            touch-action: none;
+        }
+
+        .pom-btn:active {
+            transform: scale(0.92);
+        }
+
+        .pom-btn.pom-selected {
+            transform: scale(1.13) translateY(-4px);
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.18), 0 0 0 3px #FFFFFF, 0 0 0 6px var(--amber-500);
+            z-index: 2;
+        }
+
+        .pom-shine {
+            width: 28%;
+            height: 28%;
+            border-radius: 9999px;
+            background: rgba(255, 255, 255, 0.42);
+            position: absolute;
+            top: 18%;
+            left: 20%;
+            filter: blur(1px);
+            pointer-events: none;
+        }
+
+        /* Адаптация под альбомную ориентацию на телефонах (низкий экран <= 500px) */
+        @media (max-height: 500px) and (min-width: 480px) {
+            #app-container {
+                display: grid;
+                grid-template-columns: 1fr auto;
+                grid-template-rows: auto 1fr;
+                grid-template-areas:
+                    "header footer"
+                    "main footer";
+            }
+
+            .app-header {
+                grid-area: header;
+                flex-direction: row;
+                align-items: center;
+                justify-content: space-between;
+                padding: 5px 10px;
+                gap: 6px;
+            }
+
+            .header-top {
+                gap: 6px;
+            }
+
+            .greeting-pill {
+                padding: 4px 8px;
+                gap: 4px;
+            }
+
+            .greeting-icon {
+                font-size: 15px;
+            }
+
+            .greeting-text {
+                font-size: 13px;
+            }
+
+            .trophy-label {
+                display: none;
+            }
+
+            .trophy-shelf {
+                max-width: 150px;
+                min-height: 28px;
+                padding: 3px 8px;
+            }
+
+            .level-selector {
+                flex-wrap: nowrap;
+                gap: 4px;
+                flex-shrink: 0;
+            }
+
+            .level-btn {
+                width: clamp(28px, 5.2vw, 36px);
+                height: clamp(28px, 5.2vw, 36px);
+                font-size: clamp(15px, 2.8vw, 19px);
+                border-radius: 10px;
+            }
+
+            .modal-card {
+                padding: 14px 16px;
+                border-radius: 1.5rem;
+            }
+
+            .gift-emoji {
+                font-size: 52px;
+            }
+
+            .prize-title {
+                font-size: 18px;
+            }
+
+            .btn-primary-amber {
+                margin-top: 10px;
+                padding: 10px 18px;
+                font-size: 17px;
+            }
+
+            .start-hero {
+                font-size: 44px;
+                margin-bottom: 6px;
+            }
+
+            .start-title {
+                font-size: 22px;
+                margin-bottom: 4px;
+            }
+
+            .start-desc {
+                font-size: 14px;
+                margin-bottom: 14px;
+            }
+
+            .btn-primary-green {
+                padding: 10px 22px;
+                font-size: 18px;
+            }
+
+            #canvas-wrapper {
+                grid-area: main;
+            }
+
+            .toolbar {
+                padding: 2px 12px;
+            }
+
+            .app-footer {
+                grid-area: footer;
+                display: flex;
+                align-items: center;
+                padding: 8px 10px 8px 4px;
+                background: linear-gradient(270deg, rgba(254, 243, 199, 0.9) 0%, rgba(255, 251, 235, 0.65) 80%, transparent 100%);
+            }
+
+            .tray-card {
+                height: 100%;
+                display: flex;
+                align-items: center;
+                padding: 10px 12px;
+                border-radius: 22px;
+            }
+
+            #pompom-tray {
+                flex-direction: column;
+                justify-content: space-evenly;
+                height: 100%;
+                gap: 6px;
+            }
+
+            .pom-btn {
+                width: clamp(32px, 8.5vh, 44px);
+                height: clamp(32px, 8.5vh, 44px);
+            }
+
+            .pom-btn.pom-selected {
+                transform: scale(1.1) translateX(-3px);
+                box-shadow: 0 6px 12px rgba(0, 0, 0, 0.18), 0 0 0 2.5px #FFFFFF, 0 0 0 5px var(--amber-500);
+            }
+        }
+
+        /* Очень узкие экраны (320px) */
+        @media (max-width: 350px) {
+            .app-header {
+                padding: 8px 8px 4px;
+                gap: 6px;
+            }
+            .greeting-pill {
+                padding: 4px 9px;
+            }
+            .trophy-shelf {
+                padding: 4px 8px;
+            }
+            .trophy-label {
+                display: none;
+            }
+            .toolbar {
+                padding: 4px 8px;
+                gap: 4px;
+            }
+            .app-footer {
+                padding: 4px 8px 10px;
+            }
+            .tray-card {
+                padding: 10px 6px;
+            }
+        }
+
+        /* Модальные и оверлей-экраны */
+        .overlay-screen {
+            position: absolute;
+            inset: 0;
+            z-index: 30;
+            background: rgba(255, 249, 236, 0.96);
+            backdrop-filter: blur(4px);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            text-align: center;
+            overflow-y: auto;
+        }
+
+        .modal-backdrop {
+            position: absolute;
+            inset: 0;
+            z-index: 40;
+            background: rgba(69, 26, 3, 0.52);
+            backdrop-filter: blur(4px);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            text-align: center;
+            overflow-y: auto;
+        }
+
+        .modal-card {
+            background: linear-gradient(180deg, #FFFDF7 0%, #FFF3D6 100%);
+            width: 100%;
+            max-width: 320px;
+            border-radius: 2rem;
+            padding: 22px 20px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+            border: 4px solid var(--amber-300);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .start-hero {
+            font-size: clamp(48px, 14vw, 72px);
+            margin-bottom: 12px;
+            line-height: 1.1;
+        }
+
+        .start-title {
+            font-size: clamp(24px, 7vw, 32px);
+            font-weight: 900;
+            color: var(--amber-900);
+            margin: 0 0 8px;
+            line-height: 1.15;
+        }
+
+        .start-desc {
+            font-size: clamp(14px, 4.2vw, 18px);
+            font-weight: 700;
+            color: rgba(146, 64, 14, 0.82);
+            margin: 0 0 24px;
+            max-width: 290px;
+            line-height: 1.4;
+        }
+
+        .btn-primary-green {
+            width: 100%;
+            max-width: 250px;
+            padding: 14px 28px;
+            background: linear-gradient(180deg, #34D399 0%, #059669 100%);
+            color: #FFFFFF;
+            font-family: inherit;
+            font-weight: 900;
+            font-size: clamp(20px, 6vw, 24px);
+            border: none;
+            border-radius: 9999px;
+            box-shadow: 0 7px 0 #047857;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            transition: transform 0.1s ease, box-shadow 0.1s ease;
+        }
+
+        .btn-primary-green:active {
+            transform: translateY(5px);
+            box-shadow: 0 2px 0 #047857;
+        }
+
+        .btn-primary-amber {
+            margin-top: 16px;
+            width: 100%;
+            padding: 13px 22px;
+            background: linear-gradient(180deg, #FBBF24 0%, #F97316 100%);
+            color: #FFFFFF;
+            font-family: inherit;
+            font-weight: 900;
+            font-size: 20px;
+            border: none;
+            border-radius: 9999px;
+            box-shadow: 0 6px 0 #C2410C;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: transform 0.1s ease, box-shadow 0.1s ease;
+        }
+
+        .btn-primary-amber:active {
+            transform: translateY(4px);
+            box-shadow: 0 2px 0 #C2410C;
+        }
+
+        .prize-badge {
+            background: rgba(253, 230, 138, 0.85);
+            color: var(--amber-900);
+            font-weight: 900;
+            font-size: 13px;
+            padding: 4px 14px;
+            border-radius: 9999px;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .gift-box-btn {
+            cursor: pointer;
+            margin: 6px 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            background: none;
+            border: none;
+            font-family: inherit;
+        }
+
+        .gift-emoji {
+            font-size: clamp(64px, 18vw, 88px);
+            line-height: 1.05;
+            filter: drop-shadow(0 6px 8px rgba(0, 0, 0, 0.14));
+        }
+
+        .gift-hint {
+            font-size: 14px;
+            font-weight: 800;
+            color: var(--amber-700);
+            margin: 8px 0 0;
+        }
+
+        .revealed-prize {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin: 4px 0;
+        }
+
+        .prize-title {
+            font-size: 22px;
+            font-weight: 900;
+            color: var(--amber-900);
+            margin: 0 0 4px;
+        }
+
+        .prize-sub {
+            font-size: 13px;
+            font-weight: 700;
+            color: rgba(180, 83, 9, 0.9);
+            margin: 0;
+        }
+
+        .collection-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            width: 100%;
+            margin: 10px 0 4px;
+        }
+
+        .collection-item {
+            background: rgba(255, 255, 255, 0.9);
+            border: 2px solid var(--amber-200);
+            border-radius: 16px;
+            padding: 8px 4px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 2px;
+        }
+
+        .collection-item.is-locked {
+            opacity: 0.42;
+            filter: grayscale(0.8);
+        }
+
+        /* Анимации */
         @keyframes bounce-gentle {
             0%, 100% { transform: translateY(0) scale(1); }
-            50% { transform: translateY(-8px) scale(1.03); }
+            50% { transform: translateY(-7px) scale(1.03); }
         }
         @keyframes wiggle {
-            0%, 100% { transform: rotate(-4deg) scale(1.05); }
-            50% { transform: rotate(4deg) scale(1.05); }
+            0%, 100% { transform: rotate(-4deg) scale(1.04); }
+            50% { transform: rotate(4deg) scale(1.04); }
         }
         @keyframes pop-in {
             0% { transform: scale(0.3); opacity: 0; }
-            70% { transform: scale(1.1); opacity: 1; }
+            70% { transform: scale(1.08); opacity: 1; }
             100% { transform: scale(1); opacity: 1; }
         }
+        @keyframes pom-hint-bounce {
+            0%, 100% { transform: translateY(0) scale(1); }
+            40% { transform: translateY(-8px) scale(1.1); }
+            70% { transform: translateY(-3px) scale(1.04); }
+        }
+        @keyframes pulse-text {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.55; }
+        }
+
         .animate-bounce-gentle {
             animation: bounce-gentle 2s infinite ease-in-out;
         }
@@ -48,133 +825,114 @@
             animation: wiggle 0.6s infinite ease-in-out;
         }
         .animate-pop-in {
-            animation: pop-in 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+            animation: pop-in 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
         }
-        .pom-btn {
-            transition: transform 0.15s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.15s;
+        .animate-pom-hint {
+            animation: pom-hint-bounce 0.5s ease-in-out 2;
         }
-        .pom-btn:active {
-            transform: scale(0.9);
-        }
-        .pom-selected {
-            transform: scale(1.18) translateY(-6px);
-            box-shadow: 0 10px 20px rgba(0,0,0,0.18), 0 0 0 4px #FFFFFF, 0 0 0 8px #F59E0B;
+        .animate-pulse {
+            animation: pulse-text 1.6s infinite ease-in-out;
         }
     </style>
 </head>
-<body class="w-full h-full min-h-screen flex justify-center items-center sm:p-3">
+<body>
 
-    <!-- Основной вертикальный контейнер (адаптирован под телефон, на ПК центрируется как экран смартфона) -->
-    <div id="app-container" class="relative w-full max-w-md h-full sm:max-h-[860px] flex flex-col justify-between bg-[#FFFDF8] shadow-2xl overflow-hidden sm:rounded-[2.5rem] sm:border-8 sm:border-amber-200/70">
+    <div id="app-container">
 
-        <!-- Верхняя панель: Полка с призами и выбор фигурки -->
-        <header class="z-10 pt-3 pb-2 px-4 flex flex-col gap-2 bg-gradient-to-b from-amber-100/80 to-transparent">
-            <div class="flex items-center justify-between">
-                <!-- Приветствие -->
-                <div class="flex items-center gap-2 bg-white/90 px-3.5 py-1.5 rounded-full shadow-sm border border-amber-200">
-                    <span class="text-xl">🌟</span>
-                    <span class="font-black text-amber-900 text-base tracking-wide">Для Даши</span>
+        <!-- Верхняя панель: Приветствие, полка призов и выбор фигурки -->
+        <header class="app-header">
+            <div class="header-top">
+                <div class="greeting-pill">
+                    <span class="greeting-icon">🌟</span>
+                    <span class="greeting-text">Для Даши</span>
                 </div>
 
-                <!-- Полка с выигранными призами -->
-                <div id="trophy-shelf" class="flex items-center gap-1.5 bg-white/90 px-3 py-1.5 rounded-full shadow-sm border border-amber-200 min-h-[38px]">
-                    <span class="text-xs font-extrabold text-amber-700/70 mr-0.5">Призы:</span>
-                    <div id="trophies-list" class="flex items-center gap-1 text-lg">
-                        <span class="opacity-30 text-sm">🎁</span>
+                <button id="trophy-shelf" type="button" class="trophy-shelf" aria-label="Открыть полку призов">
+                    <span class="trophy-label">Призы:</span>
+                    <div id="trophies-list" class="trophies-list">
+                        <span class="trophy-empty">🎁</span>
                     </div>
-                </div>
+                </button>
             </div>
 
-            <!-- Переключатель фигурок (иконки, чтобы малышке было легко нажимать) -->
-            <div id="level-selector" class="flex justify-center gap-2 pt-1">
-                <!-- Кнопки уровней генерируются через JS -->
-            </div>
+            <div id="level-selector" class="level-selector"></div>
         </header>
 
-        <!-- Игровое поле с панелью инструментов и холстом (Canvas) -->
-        <main id="canvas-wrapper" class="relative flex-1 min-h-[300px] w-full flex flex-col overflow-hidden">
-            <!-- Панель музыкальных инструментов, режима и сброса (над фигуркой, не перекрывает её) -->
-            <div class="z-10 px-4 pt-1.5 pb-1 flex items-center justify-between gap-1.5 shrink-0">
-                <!-- Переключатель из 3-х музыкальных инструментов (Колокольчик, Пианино, Флейта) -->
-                <div id="instrument-selector" class="flex items-center gap-1 bg-white/90 p-1 rounded-full shadow-sm border-2 border-amber-200">
-                    <button data-inst="bell" aria-label="Колокольчик" class="inst-btn w-8 h-8 rounded-full flex items-center justify-center text-base opacity-70 hover:opacity-100 transition-all">
-                        🔔
-                    </button>
-                    <button data-inst="piano" aria-label="Пианино" class="inst-btn w-8 h-8 rounded-full bg-amber-300 shadow-sm flex items-center justify-center text-base transition-all scale-105">
-                        🎹
-                    </button>
-                    <button data-inst="flute" aria-label="Флейта" class="inst-btn w-8 h-8 rounded-full flex items-center justify-center text-base opacity-70 hover:opacity-100 transition-all">
-                        🪈
-                    </button>
+        <!-- Игровое поле с панелью инструментов и холстом -->
+        <main id="canvas-wrapper">
+            <div class="toolbar">
+                <div id="instrument-selector" class="instrument-selector">
+                    <button type="button" data-inst="bell" aria-label="Колокольчик" class="inst-btn">🔔</button>
+                    <button type="button" data-inst="piano" aria-label="Пианино" class="inst-btn is-active">🎹</button>
+                    <button type="button" data-inst="flute" aria-label="Флейта" class="inst-btn">🪈</button>
                 </div>
 
-                <!-- Переключатель режима: По цветам (мелодия) / Свободно -->
-                <button id="mode-toggle-btn" class="px-3 py-1.5 bg-amber-300 hover:bg-amber-400 active:scale-95 rounded-full shadow-sm border-2 border-amber-400 text-xs font-black text-amber-950 flex items-center gap-1 transition-all">
+                <button type="button" id="mode-toggle-btn" class="mode-toggle-btn is-guided">
                     <span>🎵</span>
                     <span>По цветам</span>
                 </button>
 
-                <!-- Кнопка очистки текущей фигурки -->
-                <button id="reset-btn" aria-label="Начать заново" class="w-10 h-10 bg-white/90 hover:bg-white active:scale-90 rounded-full shadow-sm border-2 border-amber-200 flex items-center justify-center text-lg transition">
-                    🔄
-                </button>
+                <div class="toolbar-actions">
+                    <button type="button" id="undo-btn" aria-label="Отменить последний шарик" class="action-icon-btn" disabled>↩️</button>
+                    <button type="button" id="reset-btn" aria-label="Начать заново" class="action-icon-btn">🔄</button>
+                </div>
             </div>
 
-            <!-- Контейнер самого холста -->
-            <div id="canvas-box" class="relative flex-1 w-full min-h-[240px]">
-                <canvas id="gameCanvas" class="w-full h-full block"></canvas>
+            <div id="canvas-box">
+                <canvas id="gameCanvas"></canvas>
             </div>
         </main>
 
-        <!-- Нижняя панель: Корзинка с пушистыми разноцветными помпончиками -->
-        <footer class="z-10 pb-5 pt-2 px-3 bg-gradient-to-t from-amber-100/90 via-amber-50/70 to-transparent">
-            <div class="bg-white/95 rounded-3xl p-3 shadow-lg border-2 border-amber-200/80">
-                <div id="pompom-tray" class="flex items-center justify-around gap-1.5">
-                    <!-- Разноцветные помпоны генерируются через JS -->
-                </div>
+        <!-- Нижняя панель: Корзинка с разноцветными помпончиками -->
+        <footer class="app-footer">
+            <div class="tray-card">
+                <div id="pompom-tray"></div>
             </div>
         </footer>
 
-        <!-- Стартовый экран (для разблокировки звука на мобильных устройствах и тёплого приветствия) -->
-        <div id="start-overlay" class="absolute inset-0 z-30 bg-[#FFF9EC]/95 backdrop-blur-sm flex flex-col items-center justify-center p-6 text-center">
-            <div class="animate-bounce-gentle text-7xl mb-4">🎄✨</div>
-            <h1 class="text-3xl font-black text-amber-900 mb-2 leading-tight">
-                Привет, Дашенька!
-            </h1>
-            <p class="text-lg font-bold text-amber-800/80 mb-8 max-w-xs">
+        <!-- Стартовый экран -->
+        <div id="start-overlay" class="overlay-screen">
+            <div class="animate-bounce-gentle start-hero">🎄✨</div>
+            <h1 class="start-title">Привет, Дашенька!</h1>
+            <p class="start-desc">
                 Украшай фигурки разноцветными помпончиками по краюшку и получай призы!
             </p>
-            <button id="start-btn" class="w-full max-w-[260px] py-4 px-8 bg-gradient-to-b from-emerald-400 to-emerald-600 hover:from-emerald-500 hover:to-emerald-700 text-white font-black text-2xl rounded-full shadow-[0_8px_0_#047857] active:shadow-[0_2px_0_#047857] active:translate-y-1.5 transition-all flex items-center justify-center gap-3">
+            <button type="button" id="start-btn" class="btn-primary-green">
                 <span>Играть!</span>
-                <span class="text-2xl">🎈</span>
+                <span>🎈</span>
             </button>
         </div>
 
-        <!-- Модальное окно Приза за хорошее исполнение -->
-        <div id="prize-modal" class="hidden absolute inset-0 z-40 bg-amber-950/50 backdrop-blur-sm flex flex-col items-center justify-center p-5 text-center">
-            <div class="animate-pop-in bg-gradient-to-b from-[#FFFDF7] to-[#FFF3D6] w-full max-w-xs rounded-[2rem] p-6 shadow-2xl border-4 border-amber-300 flex flex-col items-center">
-                <div class="bg-amber-200/80 text-amber-900 font-black text-sm px-4 py-1 rounded-full mb-3 uppercase tracking-wider">
-                    Какая умница!
-                </div>
-                
-                <!-- Интерактивный подарок, который открывается при нажатии -->
-                <div id="gift-box-container" class="cursor-pointer my-2 flex flex-col items-center">
-                    <div id="gift-emoji" class="text-8xl animate-wiggle select-none drop-shadow-md">🎁</div>
-                    <p id="gift-hint" class="text-sm font-extrabold text-amber-700 mt-2 animate-pulse">
-                        Нажми на подарок!
-                    </p>
+        <!-- Модальное окно Приза -->
+        <div id="prize-modal" class="hidden modal-backdrop">
+            <div class="animate-pop-in modal-card">
+                <div class="prize-badge">Какая умница!</div>
+
+                <button type="button" id="gift-box-container" class="gift-box-btn">
+                    <div id="gift-emoji" class="gift-emoji animate-wiggle">🎁</div>
+                    <p id="gift-hint" class="gift-hint animate-pulse">Нажми на подарок!</p>
+                </button>
+
+                <div id="revealed-prize-container" class="hidden revealed-prize">
+                    <div id="prize-emoji" class="gift-emoji animate-bounce-gentle">🦄</div>
+                    <h2 id="prize-title" class="prize-title">Волшебный Единорог</h2>
+                    <p class="prize-sub">Приз добавлен на твою полочку!</p>
                 </div>
 
-                <!-- Раскрытый приз (изначально скрыт до нажатия на коробку) -->
-                <div id="revealed-prize-container" class="hidden flex-col items-center my-1">
-                    <div id="prize-emoji" class="text-8xl animate-bounce-gentle drop-shadow-lg mb-2">🦄</div>
-                    <h2 id="prize-title" class="text-2xl font-black text-amber-900 mb-1">Волшебный Единорог</h2>
-                    <p class="text-sm font-bold text-amber-700/90">Приз добавлен на твою полочку!</p>
-                </div>
-
-                <button id="next-level-btn" class="mt-5 w-full py-3.5 px-6 bg-gradient-to-b from-amber-400 to-orange-500 text-white font-black text-xl rounded-full shadow-[0_6px_0_#C2410C] active:shadow-[0_2px_0_#C2410C] active:translate-y-1 transition-all flex items-center justify-center gap-2">
+                <button type="button" id="next-level-btn" class="btn-primary-amber">
                     <span>Дальше</span>
                     <span>➡️</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Модальное окно Полки призов -->
+        <div id="collection-modal" class="hidden modal-backdrop">
+            <div class="animate-pop-in modal-card">
+                <div class="prize-badge">Мои призы</div>
+                <div id="collection-grid" class="collection-grid"></div>
+                <button type="button" id="close-collection-btn" class="btn-primary-amber">
+                    <span>Играть дальше</span>
                 </button>
             </div>
         </div>
@@ -182,47 +940,65 @@
     </div>
 
     <script>
+        const STORAGE_KEY = 'dasha_pompon_v1';
+        const DRAG_OFFSET_Y = 20;
+
         /**
-         * ЗВУКОВОЙ ДВИЖОК (Web Audio API)
-         * Поддерживает 3 музыкальных инструмента:
-         * - 'bell'  (Колокольчик / металлофон)
-         * - 'piano' (Мягкое пианино)
-         * - 'flute' (Нежная флейта)
+         * ЗВУКОВОЙ ДВИЖОК (Web Audio API с компрессором и точным планированием)
          */
         class SoundFX {
             constructor() {
                 this.ctx = null;
+                this.masterGain = null;
                 this.instrument = 'piano';
+                this.timers = [];
             }
 
             init() {
                 if (!this.ctx) {
                     const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                    if (!AudioCtx) return;
                     this.ctx = new AudioCtx();
+
+                    const compressor = this.ctx.createDynamicsCompressor();
+                    compressor.threshold.setValueAtTime(-16, this.ctx.currentTime);
+                    compressor.knee.setValueAtTime(18, this.ctx.currentTime);
+                    compressor.ratio.setValueAtTime(6, this.ctx.currentTime);
+
+                    this.masterGain = this.ctx.createGain();
+                    this.masterGain.gain.setValueAtTime(0.85, this.ctx.currentTime);
+
+                    compressor.connect(this.masterGain);
+                    this.masterGain.connect(this.ctx.destination);
+                    this.outputNode = compressor;
                 }
-                if (this.ctx.state === 'suspended') {
-                    this.ctx.resume();
+                if (this.ctx && this.ctx.state === 'suspended') {
+                    this.ctx.resume().catch(() => {});
                 }
+            }
+
+            cancelScheduled() {
+                this.timers.forEach(id => clearTimeout(id));
+                this.timers = [];
             }
 
             setInstrument(inst) {
                 this.instrument = inst;
                 this.init();
-                // Проигрываем короткий аккорд выбранного инструмента
-                const previewNotes = [523.25, 659.25, 783.99];
-                previewNotes.forEach((f, idx) => {
-                    setTimeout(() => this.playPlace(f, 0.28), idx * 90);
+                if (!this.ctx) return;
+                const base = this.ctx.currentTime + 0.01;
+                [523.25, 659.25, 783.99].forEach((freq, idx) => {
+                    this.playPlaceAt(freq, 0.28, base + idx * 0.09);
                 });
             }
 
-            // Мягкий звук выбора цвета (играет ноту выбранного шарика)
             playSelect(freq = 600) {
-                this.playPlace(freq, 0.25);
+                this.playPlace(freq, 0.22);
             }
 
-            // Мягкий деревянный «тук», если в режиме по цветам выбран другой цвет
             playGentleHint() {
                 this.init();
+                if (!this.ctx) return;
                 const now = this.ctx.currentTime;
                 const osc = this.ctx.createOscillator();
                 const gain = this.ctx.createGain();
@@ -232,92 +1008,93 @@
                 gain.gain.setValueAtTime(0.18, now);
                 gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
                 osc.connect(gain);
-                gain.connect(this.ctx.destination);
+                gain.connect(this.outputNode);
                 osc.start(now);
                 osc.stop(now + 0.16);
             }
 
-            // Звук ноты выбранного инструмента при постановке помпона
             playPlace(freq = 523.25, duration = 0.45) {
                 this.init();
-                const now = this.ctx.currentTime;
+                if (!this.ctx) return;
+                this.playPlaceAt(freq, duration, this.ctx.currentTime);
+            }
+
+            playPlaceAt(freq, duration, startTime) {
+                if (!this.ctx) return;
+                const t = Math.max(startTime, this.ctx.currentTime);
 
                 if (this.instrument === 'bell') {
-                    // Звонкий колокольчик (основной тон + обертон)
                     const osc1 = this.ctx.createOscillator();
                     const osc2 = this.ctx.createOscillator();
                     const gain = this.ctx.createGain();
 
                     osc1.type = 'sine';
                     osc2.type = 'triangle';
-                    osc1.frequency.setValueAtTime(freq, now);
-                    osc2.frequency.setValueAtTime(freq * 2, now);
+                    osc1.frequency.setValueAtTime(freq, t);
+                    osc2.frequency.setValueAtTime(freq * 2, t);
 
-                    gain.gain.setValueAtTime(0.001, now);
-                    gain.gain.linearRampToValueAtTime(0.26, now + 0.015);
-                    gain.gain.exponentialRampToValueAtTime(0.001, now + duration + 0.15);
+                    gain.gain.setValueAtTime(0.001, t);
+                    gain.gain.linearRampToValueAtTime(0.24, t + 0.015);
+                    gain.gain.exponentialRampToValueAtTime(0.001, t + duration + 0.15);
 
                     osc1.connect(gain);
                     osc2.connect(gain);
-                    gain.connect(this.ctx.destination);
+                    gain.connect(this.outputNode);
 
-                    osc1.start(now);
-                    osc2.start(now);
-                    osc1.stop(now + duration + 0.16);
-                    osc2.stop(now + duration + 0.16);
+                    osc1.start(t);
+                    osc2.start(t);
+                    osc1.stop(t + duration + 0.16);
+                    osc2.stop(t + duration + 0.16);
                 } else if (this.instrument === 'flute') {
-                    // Нежная флейта (мягкая атака и плавное затухание)
                     const osc = this.ctx.createOscillator();
                     const gain = this.ctx.createGain();
 
                     osc.type = 'sine';
-                    osc.frequency.setValueAtTime(freq, now);
+                    osc.frequency.setValueAtTime(freq, t);
 
-                    gain.gain.setValueAtTime(0.001, now);
-                    gain.gain.linearRampToValueAtTime(0.24, now + 0.08);
-                    gain.gain.exponentialRampToValueAtTime(0.001, now + duration + 0.12);
+                    gain.gain.setValueAtTime(0.001, t);
+                    gain.gain.linearRampToValueAtTime(0.22, t + 0.07);
+                    gain.gain.exponentialRampToValueAtTime(0.001, t + duration + 0.12);
 
                     osc.connect(gain);
-                    gain.connect(this.ctx.destination);
+                    gain.connect(this.outputNode);
 
-                    osc.start(now);
-                    osc.stop(now + duration + 0.14);
+                    osc.start(t);
+                    osc.stop(t + duration + 0.14);
                 } else {
-                    // Тёплое пианино (по умолчанию)
                     const osc1 = this.ctx.createOscillator();
                     const osc2 = this.ctx.createOscillator();
                     const gain = this.ctx.createGain();
+                    const subGain = this.ctx.createGain();
 
                     osc1.type = 'triangle';
                     osc2.type = 'sine';
-                    osc1.frequency.setValueAtTime(freq, now);
-                    osc2.frequency.setValueAtTime(freq * 2, now);
+                    osc1.frequency.setValueAtTime(freq, t);
+                    osc2.frequency.setValueAtTime(freq * 2, t);
+                    subGain.gain.setValueAtTime(0.2, t);
 
-                    const subGain = this.ctx.createGain();
-                    subGain.gain.setValueAtTime(0.22, now);
-
-                    gain.gain.setValueAtTime(0.001, now);
-                    gain.gain.linearRampToValueAtTime(0.32, now + 0.015);
-                    gain.gain.exponentialRampToValueAtTime(0.001, now + duration + 0.25);
+                    gain.gain.setValueAtTime(0.001, t);
+                    gain.gain.linearRampToValueAtTime(0.3, t + 0.015);
+                    gain.gain.exponentialRampToValueAtTime(0.001, t + duration + 0.24);
 
                     osc1.connect(gain);
                     osc2.connect(subGain);
                     subGain.connect(gain);
-                    gain.connect(this.ctx.destination);
+                    gain.connect(this.outputNode);
 
-                    osc1.start(now);
-                    osc2.start(now);
-                    osc1.stop(now + duration + 0.26);
-                    osc2.stop(now + duration + 0.26);
+                    osc1.start(t);
+                    osc2.start(t);
+                    osc1.stop(t + duration + 0.25);
+                    osc2.stop(t + duration + 0.25);
                 }
             }
 
-            // Праздничная фанфара при победе и открытии подарка
             playFanfare() {
                 this.init();
-                const notes = [523.25, 659.25, 783.99, 1046.50];
-                notes.forEach((freq, i) => {
-                    setTimeout(() => this.playPlace(freq, 0.4), i * 110);
+                if (!this.ctx) return;
+                const base = this.ctx.currentTime + 0.02;
+                [523.25, 659.25, 783.99, 1046.50].forEach((freq, idx) => {
+                    this.playPlaceAt(freq, 0.4, base + idx * 0.11);
                 });
             }
         }
@@ -325,19 +1102,19 @@
         const sound = new SoundFX();
 
         /**
-         * ПАЛИТРА ПУШИСТЫХ ПОМПОНЧИКОВ (Каждый цвет — своя чистая нота)
+         * ПАЛИТРА ПОМПОНЧИКОВ
          */
         const POMPOM_COLORS = [
-            { id: 'red',    name: 'Красный',   main: '#EF4444', light: '#FCA5A5', dark: '#B91C1C', freq: 523.25 }, // До
-            { id: 'yellow', name: 'Жёлтый',    main: '#FACC15', light: '#FEF08A', dark: '#CA8A04', freq: 587.33 }, // Ре
-            { id: 'blue',   name: 'Синий',     main: '#3B82F6', light: '#93C5FD', dark: '#1D4ED8', freq: 659.25 }, // Ми
-            { id: 'purple', name: 'Сиреневый', main: '#A855F7', light: '#D8B4FE', dark: '#7E22CE', freq: 783.99 }, // Соль
-            { id: 'green',  name: 'Зелёный',   main: '#22C55E', light: '#86EFAC', dark: '#15803D', freq: 880.00 }, // Ля
-            { id: 'pink',   name: 'Розовый',   main: '#EC4899', light: '#F9A8D4', dark: '#BE185D', freq: 1046.50 } // До₂
+            { id: 'red',    name: 'Красный',   main: '#EF4444', light: '#FCA5A5', dark: '#B91C1C', freq: 523.25 },
+            { id: 'yellow', name: 'Жёлтый',    main: '#FACC15', light: '#FEF08A', dark: '#CA8A04', freq: 587.33 },
+            { id: 'blue',   name: 'Синий',     main: '#3B82F6', light: '#93C5FD', dark: '#1D4ED8', freq: 659.25 },
+            { id: 'purple', name: 'Сиреневый', main: '#A855F7', light: '#D8B4FE', dark: '#7E22CE', freq: 783.99 },
+            { id: 'green',  name: 'Зелёный',   main: '#22C55E', light: '#86EFAC', dark: '#15803D', freq: 880.00 },
+            { id: 'pink',   name: 'Розовый',   main: '#EC4899', light: '#F9A8D4', dark: '#BE185D', freq: 1046.50 }
         ];
 
         /**
-         * КОЛЛЕКЦИЯ ПРИЗОВ ДЛЯ ДАШИ
+         * КОЛЛЕКЦИЯ ПРИЗОВ
          */
         const PRIZES = [
             { emoji: '🦄', title: 'Волшебный Единорог' },
@@ -349,7 +1126,7 @@
         ];
 
         /**
-         * УРОВНИ-ФИГУРКИ С ТОЧКАМИ ПО КОНТУРУ И МЕЛОДИЯМИ
+         * УРОВНИ-ФИГУРКИ
          */
         const LEVELS = [
             {
@@ -358,7 +1135,6 @@
                 name: 'Ёлочка',
                 fillColor: '#65C466',
                 strokeColor: '#3E9B40',
-                // Вершины полигона ёлочки
                 polygon: [
                     [0, -0.85],
                     [0.32, -0.45], [0.16, -0.45],
@@ -369,7 +1145,6 @@
                     [-0.28, -0.05],[-0.52, -0.05],
                     [-0.16, -0.45],[-0.32, -0.45]
                 ],
-                // Точки для помпончиков чётко по кончикам веточек и краям
                 spots: [
                     [0, -0.78],
                     [0.26, -0.46], [-0.26, -0.46],
@@ -378,7 +1153,6 @@
                     [0.76, 0.76],  [-0.76, 0.76],
                     [0.38, 0.77],  [0, 0.77], [-0.38, 0.77]
                 ],
-                // Мелодия: «Маленькой ёлочке холодно зимой» (Соль-Ми-Ми-Соль-Ми-Ми-Соль-Ля-Соль-Ми-Ре-До)
                 melody: ['purple', 'blue', 'blue', 'purple', 'blue', 'blue', 'purple', 'green', 'purple', 'blue', 'yellow', 'red']
             },
             {
@@ -405,7 +1179,6 @@
                     }
                     return pts;
                 })(),
-                // Мелодия: «Сияй, маленькая звёздочка» (До-До-Соль-Соль-Ля-Ля-Соль-Ми-Ре-До)
                 melody: ['red', 'red', 'purple', 'purple', 'green', 'green', 'purple', 'blue', 'yellow', 'red']
             },
             {
@@ -424,17 +1197,29 @@
                     return pts;
                 })(),
                 spots: (() => {
+                    // Равномерно распределяем точки по длине дуги сердечка, чтобы они не сбивались у выемки
+                    const samples = [];
+                    const steps = 360;
+                    let totalLen = 0;
+                    for (let i = 0; i <= steps; i++) {
+                        const t = (i / steps) * Math.PI * 2;
+                        const x = (16 * Math.pow(Math.sin(t), 3)) / 18 * 0.88;
+                        const y = (-(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t))) / 18 * 0.88 - 0.05;
+                        if (i > 0) {
+                            const prev = samples[samples.length - 1];
+                            totalLen += Math.hypot(x - prev.x, y - prev.y);
+                        }
+                        samples.push({ x, y, len: totalLen });
+                    }
                     const pts = [];
                     const count = 12;
-                    for (let i = 0; i < count; i++) {
-                        const t = (i / count) * Math.PI * 2;
-                        const x = 16 * Math.pow(Math.sin(t), 3);
-                        const y = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t));
-                        pts.push([(x / 18) * 0.88, (y / 18) * 0.88 - 0.05]);
+                    for (let k = 0; k < count; k++) {
+                        const targetLen = (k / count) * totalLen;
+                        const found = samples.find(s => s.len >= targetLen) || samples[0];
+                        pts.push([found.x, found.y]);
                     }
                     return pts;
                 })(),
-                // Мелодия: «Jingle Bells» (Ми-Ми-Ми, Ми-Ми-Ми, Ми-Соль-До-Ре-Ми-До₂)
                 melody: ['blue', 'blue', 'blue', 'blue', 'blue', 'blue', 'blue', 'purple', 'red', 'yellow', 'blue', 'pink']
             },
             {
@@ -464,7 +1249,6 @@
                     [0.36, 0.58],
                     [0.72, 0.58]
                 ],
-                // Мелодия: «Весёлая песенка» (До-Ре-Ми-Соль-Соль-Ля-Соль-Ми-Ре-До)
                 melody: ['red', 'yellow', 'blue', 'purple', 'purple', 'green', 'purple', 'blue', 'yellow', 'red']
             },
             {
@@ -487,10 +1271,29 @@
                     [-0.65, 0.36], [-0.54, 0.66],
                     [0, -0.22], [0, 0.12], [0, 0.42]
                 ],
-                // Мелодия: «Чижик-пыжик и радуга»
                 melody: ['blue', 'red', 'blue', 'red', 'yellow', 'blue', 'red', 'purple', 'purple', 'purple', 'green', 'pink', 'purple']
             }
         ];
+
+        // Предвычисляем минимальное расстояние между точками и габариты каждой фигуры
+        LEVELS.forEach(lvl => {
+            let minDist = Infinity;
+            for (let i = 0; i < lvl.spots.length; i++) {
+                for (let j = i + 1; j < lvl.spots.length; j++) {
+                    const d = Math.hypot(lvl.spots[i][0] - lvl.spots[j][0], lvl.spots[i][1] - lvl.spots[j][1]);
+                    if (d < minDist) minDist = d;
+                }
+            }
+            lvl.minSpotDist = minDist;
+
+            let maxX = 0, maxY = 0;
+            [...lvl.polygon, ...lvl.spots].forEach(([x, y]) => {
+                maxX = Math.max(maxX, Math.abs(x));
+                maxY = Math.max(maxY, Math.abs(y));
+            });
+            lvl.extentX = maxX || 0.85;
+            lvl.extentY = maxY || 0.85;
+        });
 
         /**
          * СОСТОЯНИЕ ИГРЫ
@@ -498,18 +1301,22 @@
         const state = {
             currentLevelIdx: 0,
             selectedColor: POMPOM_COLORS[0],
-            placedPomPoms: [], // Массив объектов { spotIdx, color, scale, wobble }
-            draggingPom: null, // { color, x, y }
-            particles: [],     // Искорки и конфетти
+            placedPomPoms: [],
+            draggingPom: null,
+            activePointerId: null,
+            particles: [],
             unlockedPrizes: [],
+            completedLevels: [],
             isLevelComplete: false,
             giftOpened: false,
-            guidedMode: true,  // Режим подсказок по цветам для сборки мелодии
-            hintSpotIdx: -1,   // Индекс кружочка, который мягко пульсирует при ошибке цвета
-            pulseTime: 0
+            guidedMode: true,
+            hintSpotIdx: -1,
+            pulseTime: 0,
+            lastFrameTime: 0,
+            scheduledTimers: []
         };
 
-        // Ссылки на DOM-элементы
+        // DOM-элементы
         const canvas = document.getElementById('gameCanvas');
         const ctx = canvas.getContext('2d');
         const canvasBox = document.getElementById('canvas-box');
@@ -519,58 +1326,111 @@
         const prizeModalEl = document.getElementById('prize-modal');
         const giftBoxContainer = document.getElementById('gift-box-container');
         const revealedPrizeContainer = document.getElementById('revealed-prize-container');
+        const collectionModalEl = document.getElementById('collection-modal');
+        const collectionGridEl = document.getElementById('collection-grid');
+        const undoBtn = document.getElementById('undo-btn');
+        const modeToggleBtn = document.getElementById('mode-toggle-btn');
 
-        // Геометрия текущей области отрисовки фигуры
-        let shapeMetrics = { cx: 0, cy: 0, radius: 100, spotRadius: 18 };
+        let shapeMetrics = { cx: 0, cy: 0, radius: 100, spotRadius: 16 };
+
+        function scheduleTimer(fn, delay) {
+            const id = setTimeout(() => {
+                state.scheduledTimers = state.scheduledTimers.filter(t => t !== id);
+                fn();
+            }, delay);
+            state.scheduledTimers.push(id);
+            return id;
+        }
+
+        function clearAllTimers() {
+            state.scheduledTimers.forEach(id => clearTimeout(id));
+            state.scheduledTimers = [];
+            sound.cancelScheduled();
+        }
+
+        function saveProgress() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify({
+                    currentLevelIdx: state.currentLevelIdx,
+                    unlockedPrizes: state.unlockedPrizes,
+                    completedLevels: state.completedLevels,
+                    instrument: sound.instrument,
+                    guidedMode: state.guidedMode
+                }));
+            } catch (_) {}
+        }
+
+        function loadProgress() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (!raw) return;
+                const data = JSON.parse(raw);
+                if (typeof data.currentLevelIdx === 'number' && data.currentLevelIdx >= 0 && data.currentLevelIdx < LEVELS.length) {
+                    state.currentLevelIdx = data.currentLevelIdx;
+                }
+                if (Array.isArray(data.unlockedPrizes)) {
+                    state.unlockedPrizes = data.unlockedPrizes;
+                }
+                if (Array.isArray(data.completedLevels)) {
+                    state.completedLevels = data.completedLevels;
+                }
+                if (data.instrument && ['bell', 'piano', 'flute'].includes(data.instrument)) {
+                    sound.instrument = data.instrument;
+                }
+                if (typeof data.guidedMode === 'boolean') {
+                    state.guidedMode = data.guidedMode;
+                }
+            } catch (_) {}
+        }
 
         /**
          * ИНИЦИАЛИЗАЦИЯ ИНТЕРФЕЙСА
          */
-        function initUI() {
-            // Создаём кнопки выбора фигурок
+        function renderLevelButtons() {
             levelSelectorEl.innerHTML = '';
             LEVELS.forEach((lvl, idx) => {
                 const btn = document.createElement('button');
-                btn.className = `w-12 h-12 rounded-2xl text-2xl flex items-center justify-center shadow-sm border-2 transition-all ${
-                    idx === state.currentLevelIdx
-                        ? 'bg-amber-300 border-amber-500 scale-110 shadow-md'
-                        : 'bg-white/90 border-amber-200 opacity-80 hover:opacity-100'
-                }`;
-                btn.textContent = lvl.icon;
+                btn.type = 'button';
+                btn.className = `level-btn${idx === state.currentLevelIdx ? ' is-active' : ''}`;
                 btn.setAttribute('aria-label', lvl.name);
+                btn.textContent = lvl.icon;
+
+                if (state.completedLevels.includes(lvl.id)) {
+                    const badge = document.createElement('span');
+                    badge.className = 'level-done-badge';
+                    badge.textContent = '⭐';
+                    btn.appendChild(badge);
+                }
+
                 btn.addEventListener('click', () => {
                     sound.playSelect();
                     loadLevel(idx);
                 });
                 levelSelectorEl.appendChild(btn);
             });
+        }
 
-            // Создаём корзинку с разноцветными пушистыми помпонами
+        function initPompomTray() {
             pompomTrayEl.innerHTML = '';
             POMPOM_COLORS.forEach(col => {
                 const btn = document.createElement('button');
+                btn.type = 'button';
                 btn.dataset.colorId = col.id;
-                btn.className = `pom-btn relative w-12 h-12 sm:w-14 sm:h-14 rounded-full flex items-center justify-center focus:outline-none ${
-                    state.selectedColor.id === col.id ? 'pom-selected' : 'shadow-md'
-                }`;
+                btn.className = `pom-btn${state.selectedColor.id === col.id ? ' pom-selected' : ''}`;
                 btn.style.background = `radial-gradient(circle at 35% 35%, ${col.light}, ${col.main} 60%, ${col.dark})`;
                 btn.setAttribute('aria-label', col.name);
+                btn.innerHTML = '<span class="pom-shine"></span>';
 
-                // Внутренний SVG-блик для пушистого эффекта
-                btn.innerHTML = `
-                    <span class="w-3.5 h-3.5 rounded-full bg-white/40 absolute top-2 left-2.5 blur-[1px]"></span>
-                `;
-
-                // Нажатие выбирает цвет
                 btn.addEventListener('pointerdown', (e) => {
                     e.preventDefault();
                     selectColor(col);
-                    // Если пользователь начал тянуть прямо из корзинки на холст
                     const rect = canvas.getBoundingClientRect();
+                    state.activePointerId = e.pointerId;
                     state.draggingPom = {
                         color: col,
                         x: e.clientX - rect.left,
-                        y: e.clientY - rect.top
+                        y: e.clientY - rect.top,
+                        lastWrongSpotIdx: -1
                     };
                 });
 
@@ -578,53 +1438,92 @@
             });
         }
 
+        function syncModeButtonUI() {
+            if (state.guidedMode) {
+                modeToggleBtn.className = 'mode-toggle-btn is-guided';
+                modeToggleBtn.innerHTML = '<span>🎵</span><span>По цветам</span>';
+            } else {
+                modeToggleBtn.className = 'mode-toggle-btn is-free';
+                modeToggleBtn.innerHTML = '<span>🎨</span><span>Свободно</span>';
+            }
+        }
+
+        function syncInstrumentUI() {
+            document.querySelectorAll('.inst-btn').forEach(b => {
+                b.classList.toggle('is-active', b.dataset.inst === sound.instrument);
+            });
+        }
+
+        function updateUndoButton() {
+            undoBtn.disabled = state.placedPomPoms.length === 0 || state.isLevelComplete;
+        }
+
         function selectColor(col) {
             state.selectedColor = col;
             sound.playSelect(col.freq);
             document.querySelectorAll('#pompom-tray button').forEach(btn => {
-                if (btn.dataset.colorId === col.id) {
-                    btn.classList.add('pom-selected');
-                } else {
-                    btn.classList.remove('pom-selected');
-                }
+                btn.classList.toggle('pom-selected', btn.dataset.colorId === col.id);
             });
+        }
+
+        function resetLevelState() {
+            clearAllTimers();
+            state.placedPomPoms = [];
+            state.isLevelComplete = false;
+            state.draggingPom = null;
+            state.activePointerId = null;
+            state.hintSpotIdx = -1;
+            updateUndoButton();
         }
 
         function loadLevel(idx) {
             state.currentLevelIdx = idx;
-            state.placedPomPoms = [];
-            state.isLevelComplete = false;
-            state.draggingPom = null;
-            initUI();
+            resetLevelState();
+            renderLevelButtons();
             resizeCanvas();
+            saveProgress();
         }
 
         /**
-         * АДАПТАЦИЯ РАЗМЕРА ХОЛСТА ПОД ЭКРАН
+         * АДАПТАЦИЯ РАЗМЕРА ХОЛСТА И БЕЗОПАСНОГО РАДИУСА ТОЧЕК
          */
         function resizeCanvas() {
-            const dpr = window.devicePixelRatio || 1;
+            const dpr = Math.min(window.devicePixelRatio || 1, 3);
             const rect = canvasBox.getBoundingClientRect();
-            if (rect.width === 0 || rect.height === 0) return;
+            if (rect.width <= 0 || rect.height <= 0) return;
 
-            canvas.width = rect.width * dpr;
-            canvas.height = rect.height * dpr;
+            canvas.width = Math.round(rect.width * dpr);
+            canvas.height = Math.round(rect.height * dpr);
             ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+            const level = LEVELS[state.currentLevelIdx];
+            const padX = 24;
+            const padY = 20;
+            const availW = Math.max(80, rect.width - padX * 2);
+            const availH = Math.max(80, rect.height - padY * 2);
 
             shapeMetrics.cx = rect.width / 2;
             shapeMetrics.cy = rect.height / 2;
-            shapeMetrics.radius = Math.min(rect.width * 0.44, rect.height * 0.45);
-            shapeMetrics.spotRadius = Math.max(16, shapeMetrics.radius * 0.125);
+
+            // Оставляем запас под радиус помпона (включая пружинистый отскок)
+            const radiusByW = (availW / 2) / (level.extentX + 0.17);
+            const radiusByH = (availH / 2) / (level.extentY + 0.17);
+            shapeMetrics.radius = Math.max(40, Math.min(radiusByW, radiusByH));
+
+            // Ограничиваем размер помпона так, чтобы соседние помпоны никогда не налезали друг на друга
+            const idealSpotRadius = shapeMetrics.radius * 0.125;
+            const maxNonOverlapSpotRadius = (level.minSpotDist * shapeMetrics.radius) / 2.48;
+            shapeMetrics.spotRadius = Math.max(10, Math.min(idealSpotRadius, maxNonOverlapSpotRadius));
         }
 
-        window.addEventListener('resize', resizeCanvas);
+        window.addEventListener('resize', () => {
+            resizeCanvas();
+            updateTrophyShelf();
+        });
         if (typeof ResizeObserver !== 'undefined') {
             new ResizeObserver(resizeCanvas).observe(canvasBox);
         }
 
-        /**
-         * ПЕРЕВОД КООРДИНАТ ТОЧКИ ФИГУРЫ В ЭКРАННЫЕ ПИКСЕЛИ
-         */
         function getScreenPos(normPt) {
             return {
                 x: shapeMetrics.cx + normPt[0] * shapeMetrics.radius,
@@ -636,35 +1535,34 @@
          * ПОСТАНОВКА ПОМПОНА НА КОНТУР
          */
         function placePomPomAtSpot(spotIdx, color) {
-            if (state.isLevelComplete) return;
+            if (state.isLevelComplete) return 'blocked';
 
             const level = LEVELS[state.currentLevelIdx];
 
-            // В режиме «По цветам» проверяем совпадение цвета, чтобы получилась мелодия
             if (state.guidedMode && level.melody && level.melody[spotIdx]) {
                 const neededColorId = level.melody[spotIdx];
                 if (color.id !== neededColorId) {
                     sound.playGentleHint();
                     state.hintSpotIdx = spotIdx;
-                    setTimeout(() => {
+                    scheduleTimer(() => {
                         if (state.hintSpotIdx === spotIdx) state.hintSpotIdx = -1;
                     }, 600);
 
-                    // Подсвечиваем нужный цвет в нижней корзинке, чтобы малышке было легко найти
                     const targetBtn = document.querySelector(`#pompom-tray button[data-color-id="${neededColorId}"]`);
                     if (targetBtn) {
-                        targetBtn.classList.add('animate-bounce');
-                        setTimeout(() => targetBtn.classList.remove('animate-bounce'), 900);
+                        targetBtn.classList.remove('animate-pom-hint');
+                        void targetBtn.offsetWidth;
+                        targetBtn.classList.add('animate-pom-hint');
+                        scheduleTimer(() => targetBtn.classList.remove('animate-pom-hint'), 1000);
                     }
-                    return;
+                    return 'wrong_color';
                 }
             }
 
-            // Проверяем, есть ли уже помпон на этой точке — если есть, заменяем цвет с радостным эффектом!
             const existingIdx = state.placedPomPoms.findIndex(p => p.spotIdx === spotIdx);
             if (existingIdx !== -1) {
                 state.placedPomPoms[existingIdx].color = color;
-                state.placedPomPoms[existingIdx].scale = 1.45; // Пружинистый отскок
+                state.placedPomPoms[existingIdx].scale = 1.45;
             } else {
                 state.placedPomPoms.push({
                     spotIdx,
@@ -675,31 +1573,35 @@
             }
 
             sound.playPlace(color.freq);
+            if (navigator.vibrate) {
+                try { navigator.vibrate(10); } catch (_) {}
+            }
 
-            // Создаём салют из звёздочек вокруг поставленного помпона
             const pos = getScreenPos(level.spots[spotIdx]);
             spawnSparkles(pos.x, pos.y, color.main, 14);
+            updateUndoButton();
 
-            // Проверяем, все ли точки по контуру заполнены
             if (state.placedPomPoms.length >= level.spots.length) {
                 state.isLevelComplete = true;
-                setTimeout(playContourMelodyAndWin, 450);
+                updateUndoButton();
+                if (!state.completedLevels.includes(level.id)) {
+                    state.completedLevels.push(level.id);
+                    renderLevelButtons();
+                    saveProgress();
+                }
+                scheduleTimer(playContourMelodyAndWin, 420);
             }
+
+            return 'placed';
         }
 
-        /**
-         * ПРОИГРЫВАНИЕ МЕЛОДИИ ПО КОНТУРУ И ПРАЗДНОВАНИЕ ПОБЕДЫ
-         * Шарики по очереди подпрыгивают и звучат своими нотами, превращая поделку в песенку!
-         */
         function playContourMelodyAndWin() {
             const level = LEVELS[state.currentLevelIdx];
-            // Сортируем поставленные шарики по порядку точек на контуре
             const orderedPoms = [...state.placedPomPoms].sort((a, b) => a.spotIdx - b.spotIdx);
-            const stepDelay = 210; // мс между нотами
+            const stepDelay = 210;
 
             orderedPoms.forEach((pom, idx) => {
-                setTimeout(() => {
-                    // Если уровень уже переключили, не проигрываем старую мелодию
+                scheduleTimer(() => {
                     if (!state.isLevelComplete) return;
                     pom.scale = 1.55;
                     sound.playPlace(pom.color.freq);
@@ -708,31 +1610,29 @@
                 }, idx * stepDelay);
             });
 
-            // После завершения мелодии открываем окно с подарком
-            setTimeout(() => {
+            scheduleTimer(() => {
                 if (state.isLevelComplete) {
                     triggerWinCelebration();
                 }
-            }, orderedPoms.length * stepDelay + 400);
+            }, orderedPoms.length * stepDelay + 420);
         }
 
-        /**
-         * ПРАЗДНОВАНИЕ ПОБЕДЫ И ВЫДАЧА ПРИЗА
-         */
         function triggerWinCelebration() {
             sound.playFanfare();
-            // Большой салют по всему экрану
-            for (let i = 0; i < 65; i++) {
+            if (navigator.vibrate) {
+                try { navigator.vibrate([20, 40, 30]); } catch (_) {}
+            }
+
+            for (let i = 0; i < 60; i++) {
                 const col = POMPOM_COLORS[i % POMPOM_COLORS.length].main;
                 spawnSparkles(
-                    shapeMetrics.cx + (Math.random() - 0.5) * shapeMetrics.radius * 1.6,
-                    shapeMetrics.cy + (Math.random() - 0.5) * shapeMetrics.radius * 1.6,
+                    shapeMetrics.cx + (Math.random() - 0.5) * shapeMetrics.radius * 1.5,
+                    shapeMetrics.cy + (Math.random() - 0.5) * shapeMetrics.radius * 1.5,
                     col,
                     1
                 );
             }
 
-            // Выбираем новый приз для Даши
             const nextPrize = PRIZES[state.unlockedPrizes.length % PRIZES.length];
             state.giftOpened = false;
 
@@ -740,7 +1640,6 @@
             document.getElementById('gift-hint').classList.remove('hidden');
             giftBoxContainer.classList.remove('hidden');
             revealedPrizeContainer.classList.add('hidden');
-            revealedPrizeContainer.classList.remove('flex');
 
             document.getElementById('prize-emoji').textContent = nextPrize.emoji;
             document.getElementById('prize-title').textContent = nextPrize.title;
@@ -748,7 +1647,13 @@
             prizeModalEl.classList.remove('hidden');
         }
 
-        // Открытие подарка по нажатию
+        function recordCurrentPrize() {
+            const prizeEmoji = document.getElementById('prize-emoji').textContent;
+            state.unlockedPrizes.push(prizeEmoji);
+            updateTrophyShelf();
+            saveProgress();
+        }
+
         giftBoxContainer.addEventListener('click', () => {
             if (state.giftOpened) return;
             state.giftOpened = true;
@@ -756,30 +1661,84 @@
 
             giftBoxContainer.classList.add('hidden');
             revealedPrizeContainer.classList.remove('hidden');
-            revealedPrizeContainer.classList.add('flex');
 
-            const prizeEmoji = document.getElementById('prize-emoji').textContent;
-            state.unlockedPrizes.push(prizeEmoji);
-            updateTrophyShelf();
+            recordCurrentPrize();
         });
 
         function updateTrophyShelf() {
             trophiesListEl.innerHTML = '';
+            if (state.unlockedPrizes.length === 0) {
+                const empty = document.createElement('span');
+                empty.className = 'trophy-empty';
+                empty.textContent = '🎁';
+                trophiesListEl.appendChild(empty);
+                return;
+            }
+
+            // Группируем одинаковые призы, чтобы полка никогда не переполнялась на узком экране
+            const counts = new Map();
             state.unlockedPrizes.forEach(emoji => {
-                const span = document.createElement('span');
-                span.className = 'animate-pop-in inline-block';
-                span.textContent = emoji;
-                trophiesListEl.appendChild(span);
+                counts.set(emoji, (counts.get(emoji) || 0) + 1);
             });
+
+            const entries = Array.from(counts.entries());
+            const maxVisible = (window.innerHeight <= 500 && window.innerWidth < 640)
+                ? 2
+                : ((window.innerWidth <= 420 || window.innerHeight <= 500) ? 3 : 4);
+            entries.slice(0, maxVisible).forEach(([emoji, count]) => {
+                const chip = document.createElement('span');
+                chip.className = 'trophy-chip animate-pop-in';
+                chip.textContent = emoji;
+                if (count > 1) {
+                    const num = document.createElement('span');
+                    num.className = 'trophy-count';
+                    num.textContent = `×${count}`;
+                    chip.appendChild(num);
+                }
+                trophiesListEl.appendChild(chip);
+            });
+
+            if (entries.length > maxVisible) {
+                const more = document.createElement('span');
+                more.className = 'trophy-count';
+                more.textContent = `+${entries.length - maxVisible}`;
+                trophiesListEl.appendChild(more);
+            }
         }
 
-        // Переход к следующей фигурке
+        function openCollectionModal() {
+            collectionGridEl.innerHTML = '';
+            const counts = new Map();
+            state.unlockedPrizes.forEach(emoji => {
+                counts.set(emoji, (counts.get(emoji) || 0) + 1);
+            });
+
+            PRIZES.forEach(p => {
+                const count = counts.get(p.emoji) || 0;
+                const item = document.createElement('div');
+                item.className = `collection-item${count === 0 ? ' is-locked' : ''}`;
+                item.innerHTML = `
+                    <span style="font-size: 30px; line-height: 1.1;">${p.emoji}</span>
+                    <span style="font-size: 11px; font-weight: 800; color: #78350F; line-height: 1.15;">${p.title}</span>
+                    <span style="font-size: 10px; font-weight: 900; color: #B45309;">${count > 0 ? `×${count}` : 'Ещё впереди'}</span>
+                `;
+                collectionGridEl.appendChild(item);
+            });
+
+            collectionModalEl.classList.remove('hidden');
+            sound.playSelect(783.99);
+        }
+
+        document.getElementById('trophy-shelf').addEventListener('click', openCollectionModal);
+        document.getElementById('close-collection-btn').addEventListener('click', () => {
+            collectionModalEl.classList.add('hidden');
+            sound.playSelect();
+        });
+
         document.getElementById('next-level-btn').addEventListener('click', () => {
-            // Если ребёнок сразу нажал «Дальше», не кликнув по коробке, всё равно засчитываем приз!
             if (!state.giftOpened) {
-                const prizeEmoji = document.getElementById('prize-emoji').textContent;
-                state.unlockedPrizes.push(prizeEmoji);
-                updateTrophyShelf();
+                state.giftOpened = true;
+                recordCurrentPrize();
             }
             prizeModalEl.classList.add('hidden');
             sound.playSelect();
@@ -788,8 +1747,7 @@
         });
 
         /**
-         * ОБРАБОТКА КАСАНИЙ И ПЕРЕТАСКИВАНИЯ (Touch & Mouse)
-         * Работает и по нажатию (тапу), и по перетаскиванию пальчиком.
+         * КАСАНИЯ И ПЕРЕТАСКИВАНИЕ (с учётом DRAG_OFFSET_Y и мультитача)
          */
         function getCanvasCoords(clientX, clientY) {
             const rect = canvas.getBoundingClientRect();
@@ -817,93 +1775,115 @@
         canvas.addEventListener('pointerdown', (e) => {
             e.preventDefault();
             sound.init();
-            const { x, y } = getCanvasCoords(e.clientX, e.clientY);
+            if (state.isLevelComplete) return;
 
-            // Проверяем, нажала ли Даша прямо на кружочек контура (удобный режим «тапнул и готово»)
-            const spotIdx = findNearestSpot(x, y, shapeMetrics.spotRadius * 1.65);
+            const { x, y } = getCanvasCoords(e.clientX, e.clientY);
+            const hitRadius = Math.max(shapeMetrics.spotRadius * 1.55, 22);
+            const spotIdx = findNearestSpot(x, y, hitRadius);
+
             if (spotIdx !== -1) {
                 placePomPomAtSpot(spotIdx, state.selectedColor);
                 return;
             }
 
-            // Иначе начинаем перетаскивание выбранного помпона
+            state.activePointerId = e.pointerId;
             state.draggingPom = {
                 color: state.selectedColor,
                 x,
-                y
+                y,
+                lastWrongSpotIdx: -1
             };
         });
 
-        window.addEventListener('pointermove', (e) => {
+        function handlePointerMove(e) {
             if (!state.draggingPom) return;
+            if (state.activePointerId !== null && e.pointerId !== state.activePointerId) return;
+
             const { x, y } = getCanvasCoords(e.clientX, e.clientY);
             state.draggingPom.x = x;
             state.draggingPom.y = y;
 
-            // Магнитное прилипание, если пальчик проносит помпон близко к контуру
-            const spotIdx = findNearestSpot(x, y, shapeMetrics.spotRadius * 1.45);
-            if (spotIdx !== -1) {
-                const alreadyFilled = state.placedPomPoms.some(p => p.spotIdx === spotIdx);
-                if (!alreadyFilled) {
-                    placePomPomAtSpot(spotIdx, state.draggingPom.color);
-                    state.draggingPom = null;
-                }
-            }
-        });
+            // Проверяем попадание именно по центру нарисованного помпона (y - DRAG_OFFSET_Y)
+            const visualY = y - DRAG_OFFSET_Y;
+            const snapRadius = Math.max(shapeMetrics.spotRadius * 1.4, 20);
+            const spotIdx = findNearestSpot(x, visualY, snapRadius);
 
-        window.addEventListener('pointerup', (e) => {
+            if (spotIdx === -1) {
+                state.draggingPom.lastWrongSpotIdx = -1;
+                return;
+            }
+
+            const alreadyFilled = state.placedPomPoms.some(p => p.spotIdx === spotIdx);
+            if (alreadyFilled) return;
+
+            if (state.draggingPom.lastWrongSpotIdx === spotIdx) return;
+
+            const result = placePomPomAtSpot(spotIdx, state.draggingPom.color);
+            if (result === 'placed') {
+                state.draggingPom = null;
+                state.activePointerId = null;
+            } else if (result === 'wrong_color') {
+                state.draggingPom.lastWrongSpotIdx = spotIdx;
+            }
+        }
+
+        function handlePointerEnd(e) {
             if (!state.draggingPom) return;
+            if (state.activePointerId !== null && e.pointerId !== state.activePointerId) return;
+
             const { x, y } = getCanvasCoords(e.clientX, e.clientY);
-            const spotIdx = findNearestSpot(x, y, shapeMetrics.spotRadius * 1.75);
+            const visualY = y - DRAG_OFFSET_Y;
+            const dropRadius = Math.max(shapeMetrics.spotRadius * 1.6, 24);
+            const spotIdx = findNearestSpot(x, visualY, dropRadius);
             if (spotIdx !== -1) {
                 placePomPomAtSpot(spotIdx, state.draggingPom.color);
             }
             state.draggingPom = null;
+            state.activePointerId = null;
+        }
+
+        window.addEventListener('pointermove', handlePointerMove);
+        window.addEventListener('pointerup', handlePointerEnd);
+        window.addEventListener('pointercancel', () => {
+            state.draggingPom = null;
+            state.activePointerId = null;
+        });
+        window.addEventListener('blur', () => {
+            state.draggingPom = null;
+            state.activePointerId = null;
         });
 
-        // Кнопка «Начать заново» для текущей фигурки
+        undoBtn.addEventListener('click', () => {
+            if (state.placedPomPoms.length === 0 || state.isLevelComplete) return;
+            state.placedPomPoms.pop();
+            sound.playSelect(440);
+            updateUndoButton();
+        });
+
         document.getElementById('reset-btn').addEventListener('click', () => {
             sound.playSelect();
-            state.placedPomPoms = [];
-            state.isLevelComplete = false;
+            resetLevelState();
         });
 
-        // Переключение музыкальных инструментов (Колокольчик, Пианино, Флейта)
         document.querySelectorAll('.inst-btn').forEach(btn => {
             btn.addEventListener('click', () => {
                 const inst = btn.dataset.inst;
                 sound.setInstrument(inst);
-                document.querySelectorAll('.inst-btn').forEach(b => {
-                    if (b.dataset.inst === inst) {
-                        b.classList.add('bg-amber-300', 'shadow-sm', 'scale-105');
-                        b.classList.remove('opacity-70');
-                    } else {
-                        b.classList.remove('bg-amber-300', 'shadow-sm', 'scale-105');
-                        b.classList.add('opacity-70');
-                    }
-                });
+                syncInstrumentUI();
+                saveProgress();
             });
         });
 
-        // Переключение режима «По цветам» (упрощённый с мелодией) / «Свободно»
-        const modeToggleBtn = document.getElementById('mode-toggle-btn');
         modeToggleBtn.addEventListener('click', () => {
             state.guidedMode = !state.guidedMode;
             sound.playSelect(state.guidedMode ? 783.99 : 523.25);
-
+            syncModeButtonUI();
             if (state.guidedMode) {
-                modeToggleBtn.className = 'px-3 py-1.5 bg-amber-300 hover:bg-amber-400 active:scale-95 rounded-full shadow-sm border-2 border-amber-400 text-xs font-black text-amber-950 flex items-center gap-1 transition-all';
-                modeToggleBtn.innerHTML = '<span>🎵</span><span>По цветам</span>';
-                // Очищаем поле, чтобы начать собирать мелодию по подсказкам
-                state.placedPomPoms = [];
-                state.isLevelComplete = false;
-            } else {
-                modeToggleBtn.className = 'px-3 py-1.5 bg-white/90 hover:bg-white active:scale-95 rounded-full shadow-sm border-2 border-amber-200 text-xs font-black text-amber-900 flex items-center gap-1 transition-all';
-                modeToggleBtn.innerHTML = '<span>🎨</span><span>Свободно</span>';
+                resetLevelState();
             }
+            saveProgress();
         });
 
-        // Кнопка старта
         document.getElementById('start-btn').addEventListener('click', () => {
             sound.init();
             sound.playFanfare();
@@ -912,18 +1892,18 @@
         });
 
         /**
-         * СИСТЕМА ЧАСТИЦ (Блёстки и конфетти)
+         * СИСТЕМА ЧАСТИЦ
          */
         function spawnSparkles(x, y, color, count) {
             for (let i = 0; i < count; i++) {
                 const angle = Math.random() * Math.PI * 2;
-                const speed = 1.5 + Math.random() * 4.5;
+                const speed = 90 + Math.random() * 260;
                 state.particles.push({
                     x,
                     y,
                     vx: Math.cos(angle) * speed,
-                    vy: Math.sin(angle) * speed - 1.5,
-                    size: 4 + Math.random() * 5,
+                    vy: Math.sin(angle) * speed - 90,
+                    size: 3.5 + Math.random() * 4.5,
                     color,
                     alpha: 1,
                     rotation: Math.random() * Math.PI
@@ -931,27 +1911,24 @@
             }
         }
 
-        /**
-         * ОТРИСОВКА ПУШИСТОГО ПОМПОНЧИКА НА CANVAS
-         */
         function drawFluffyPomPom(x, y, radius, colorObj, seed = 0) {
             ctx.save();
             ctx.translate(x, y);
+            ctx.rotate((seed % 6.28) * 0.15);
 
-            // Мягкая тень под помпончиком (эффект объёмной поделки из бумаги и фетра)
             ctx.beginPath();
             ctx.arc(2, 4, radius, 0, Math.PI * 2);
             ctx.fillStyle = 'rgba(0, 0, 0, 0.16)';
             ctx.fill();
 
-            // Пушистый волнистый край (ворсинки)
             const spikes = 18;
             ctx.beginPath();
             for (let i = 0; i <= spikes * 2; i++) {
                 const angle = (i / (spikes * 2)) * Math.PI * 2;
-                const wave = i % 2 === 0 ? radius * 1.06 : radius * 0.92;
-                const px = Math.cos(angle) * wave;
-                const py = Math.sin(angle) * wave;
+                const jitter = Math.sin(i * 2.3 + seed) * 0.04;
+                const wave = (i % 2 === 0 ? 1.06 : 0.92) + jitter;
+                const px = Math.cos(angle) * radius * wave;
+                const py = Math.sin(angle) * radius * wave;
                 if (i === 0) ctx.moveTo(px, py);
                 else ctx.lineTo(px, py);
             }
@@ -964,7 +1941,6 @@
             ctx.fillStyle = grad;
             ctx.fill();
 
-            // Маленький светлый блик
             ctx.beginPath();
             ctx.arc(-radius * 0.28, -radius * 0.28, radius * 0.24, 0, Math.PI * 2);
             ctx.fillStyle = 'rgba(255, 255, 255, 0.35)';
@@ -974,152 +1950,158 @@
         }
 
         /**
-         * ГЛАВНЫЙ ЦИКЛ ОТРИСОВКИ (60 FPS)
+         * ГЛАВНЫЙ ЦИКЛ ОТРИСОВКИ (независимый от FPS через dt)
          */
         function render(timestamp) {
+            if (!state.lastFrameTime) state.lastFrameTime = timestamp;
+            const dt = Math.min((timestamp - state.lastFrameTime) / 1000, 0.05);
+            state.lastFrameTime = timestamp;
+
             state.pulseTime = timestamp * 0.004;
             const width = canvas.clientWidth;
             const height = canvas.clientHeight;
 
-            ctx.clearRect(0, 0, width, height);
+            if (width > 0 && height > 0) {
+                ctx.clearRect(0, 0, width, height);
 
-            const level = LEVELS[state.currentLevelIdx];
+                const level = LEVELS[state.currentLevelIdx];
 
-            // 1. Рисуем бумажную фигурку с мягкой тенью
-            ctx.save();
-            ctx.shadowColor = 'rgba(120, 80, 20, 0.16)';
-            ctx.shadowBlur = 18;
-            ctx.shadowOffsetY = 8;
-
-            ctx.beginPath();
-            level.polygon.forEach((pt, i) => {
-                const pos = getScreenPos(pt);
-                if (i === 0) ctx.moveTo(pos.x, pos.y);
-                else ctx.lineTo(pos.x, pos.y);
-            });
-            ctx.closePath();
-            ctx.fillStyle = level.fillColor;
-            ctx.fill();
-
-            // Убираем тень для обводки
-            ctx.shadowColor = 'transparent';
-            ctx.lineWidth = 6;
-            ctx.lineJoin = 'round';
-            ctx.strokeStyle = level.strokeColor;
-            ctx.stroke();
-
-            // Внутренняя декоративная пунктирная строчка вдоль края (подчёркивает контур!)
-            ctx.lineWidth = 2.5;
-            ctx.setLineDash([6, 8]);
-            ctx.strokeStyle = 'rgba(255, 255, 255, 0.55)';
-            ctx.stroke();
-            ctx.setLineDash([]);
-            ctx.restore();
-
-            // 2. Рисуем кружочки-подсказки по контуру для помпончиков
-            const pulseScale = 1 + Math.sin(state.pulseTime) * 0.07;
-            // Находим первый ещё не заполненный кружочек, чтобы выделить его чуть ярче как следующий шаг мелодии
-            const nextSpotIdx = level.spots.findIndex((_, i) => !state.placedPomPoms.some(p => p.spotIdx === i));
-
-            level.spots.forEach((pt, idx) => {
-                const isFilled = state.placedPomPoms.some(p => p.spotIdx === idx);
-                if (isFilled) return;
-
-                const pos = getScreenPos(pt);
-                const isHinting = state.hintSpotIdx === idx;
-                const isNext = state.guidedMode && idx === nextSpotIdx;
-                const extraScale = isHinting ? 1.28 : (isNext ? 1.12 : 1);
-                const r = shapeMetrics.spotRadius * pulseScale * extraScale;
-
-                const targetColorId = state.guidedMode && level.melody ? level.melody[idx] : null;
-                const targetColor = targetColorId ? POMPOM_COLORS.find(c => c.id === targetColorId) : null;
-
+                // 1. Бумажная фигурка
                 ctx.save();
+                ctx.shadowColor = 'rgba(120, 80, 20, 0.16)';
+                ctx.shadowBlur = 18;
+                ctx.shadowOffsetY = 8;
+
                 ctx.beginPath();
-                ctx.arc(pos.x, pos.y, r, 0, Math.PI * 2);
-
-                if (targetColor) {
-                    // В режиме «По цветам» заливаем кружочек мягким оттенком нужного цвета
-                    ctx.fillStyle = 'rgba(255, 255, 255, 0.9)';
-                    ctx.fill();
-
-                    ctx.lineWidth = isNext ? 4 : 3;
-                    ctx.setLineDash(isNext ? [] : [5, 4]);
-                    ctx.strokeStyle = targetColor.main;
-                    ctx.stroke();
-
-                    // Внутри кружочка рисуем яркую цветную точку-метку
-                    ctx.beginPath();
-                    ctx.arc(pos.x, pos.y, r * 0.45, 0, Math.PI * 2);
-                    ctx.fillStyle = targetColor.main;
-                    ctx.fill();
-                } else {
-                    ctx.fillStyle = 'rgba(255, 255, 255, 0.72)';
-                    ctx.fill();
-
-                    ctx.lineWidth = 2.5;
-                    ctx.setLineDash([5, 5]);
-                    ctx.strokeStyle = 'rgba(120, 70, 20, 0.45)';
-                    ctx.stroke();
-                }
-                ctx.restore();
-            });
-
-            // 3. Рисуем уже расставленные помпончики
-            state.placedPomPoms.forEach(pom => {
-                // Плавное возвращение масштаба к 1 после пружинистого эффекта
-                if (pom.scale > 1) {
-                    pom.scale += (1 - pom.scale) * 0.18;
-                    if (Math.abs(pom.scale - 1) < 0.01) pom.scale = 1;
-                }
-                const pos = getScreenPos(level.spots[pom.spotIdx]);
-                drawFluffyPomPom(pos.x, pos.y, shapeMetrics.spotRadius * 1.15 * pom.scale, pom.color, pom.seed);
-            });
-
-            // 4. Рисуем помпончик, который Даша тянет пальчиком
-            if (state.draggingPom) {
-                drawFluffyPomPom(
-                    state.draggingPom.x,
-                    state.draggingPom.y - 20, // Чуть выше пальчика, чтобы было хорошо видно!
-                    shapeMetrics.spotRadius * 1.35,
-                    state.draggingPom.color
-                );
-            }
-
-            // 5. Обновляем и рисуем блёстки / конфетти
-            for (let i = state.particles.length - 1; i >= 0; i--) {
-                const p = state.particles[i];
-                p.x += p.vx;
-                p.y += p.vy;
-                p.vy += 0.12; // Лёгкая гравитация
-                p.alpha -= 0.022;
-                p.rotation += 0.1;
-
-                if (p.alpha <= 0) {
-                    state.particles.splice(i, 1);
-                    continue;
-                }
-
-                ctx.save();
-                ctx.globalAlpha = p.alpha;
-                ctx.translate(p.x, p.y);
-                ctx.rotate(p.rotation);
-                ctx.fillStyle = p.color;
-                ctx.beginPath();
-                ctx.arc(0, 0, p.size, 0, Math.PI * 2);
+                level.polygon.forEach((pt, i) => {
+                    const pos = getScreenPos(pt);
+                    if (i === 0) ctx.moveTo(pos.x, pos.y);
+                    else ctx.lineTo(pos.x, pos.y);
+                });
+                ctx.closePath();
+                ctx.fillStyle = level.fillColor;
                 ctx.fill();
+
+                ctx.shadowColor = 'transparent';
+                ctx.lineWidth = Math.max(4, shapeMetrics.radius * 0.04);
+                ctx.lineJoin = 'round';
+                ctx.strokeStyle = level.strokeColor;
+                ctx.stroke();
+
+                ctx.lineWidth = 2.5;
+                ctx.setLineDash([6, 8]);
+                ctx.strokeStyle = 'rgba(255, 255, 255, 0.55)';
+                ctx.stroke();
+                ctx.setLineDash([]);
                 ctx.restore();
+
+                // 2. Кружочки-подсказки по контуру
+                const pulseScale = 1 + Math.sin(state.pulseTime) * 0.06;
+                const nextSpotIdx = level.spots.findIndex((_, i) => !state.placedPomPoms.some(p => p.spotIdx === i));
+
+                level.spots.forEach((pt, idx) => {
+                    const isFilled = state.placedPomPoms.some(p => p.spotIdx === idx);
+                    if (isFilled) return;
+
+                    const pos = getScreenPos(pt);
+                    const isHinting = state.hintSpotIdx === idx;
+                    const isNext = state.guidedMode && idx === nextSpotIdx;
+                    const extraScale = isHinting ? 1.24 : (isNext ? 1.1 : 1);
+                    const r = shapeMetrics.spotRadius * pulseScale * extraScale;
+
+                    const targetColorId = state.guidedMode && level.melody ? level.melody[idx] : null;
+                    const targetColor = targetColorId ? POMPOM_COLORS.find(c => c.id === targetColorId) : null;
+
+                    ctx.save();
+                    ctx.beginPath();
+                    ctx.arc(pos.x, pos.y, r, 0, Math.PI * 2);
+
+                    if (targetColor) {
+                        ctx.fillStyle = 'rgba(255, 255, 255, 0.92)';
+                        ctx.fill();
+
+                        ctx.lineWidth = isNext ? 3.5 : 2.5;
+                        ctx.setLineDash(isNext ? [] : [5, 4]);
+                        ctx.strokeStyle = targetColor.main;
+                        ctx.stroke();
+
+                        ctx.beginPath();
+                        ctx.arc(pos.x, pos.y, r * 0.45, 0, Math.PI * 2);
+                        ctx.fillStyle = targetColor.main;
+                        ctx.fill();
+                    } else {
+                        ctx.fillStyle = 'rgba(255, 255, 255, 0.74)';
+                        ctx.fill();
+
+                        ctx.lineWidth = 2.5;
+                        ctx.setLineDash([5, 5]);
+                        ctx.strokeStyle = 'rgba(120, 70, 20, 0.45)';
+                        ctx.stroke();
+                    }
+                    ctx.restore();
+                });
+
+                // 3. Поставленные помпоны
+                const springAlpha = 1 - Math.exp(-11 * dt);
+                state.placedPomPoms.forEach(pom => {
+                    if (pom.scale > 1) {
+                        pom.scale += (1 - pom.scale) * springAlpha;
+                        if (Math.abs(pom.scale - 1) < 0.01) pom.scale = 1;
+                    }
+                    const pos = getScreenPos(level.spots[pom.spotIdx]);
+                    drawFluffyPomPom(pos.x, pos.y, shapeMetrics.spotRadius * 1.12 * pom.scale, pom.color, pom.seed);
+                });
+
+                // 4. Перетаскиваемый помпон
+                if (state.draggingPom) {
+                    drawFluffyPomPom(
+                        state.draggingPom.x,
+                        state.draggingPom.y - DRAG_OFFSET_Y,
+                        shapeMetrics.spotRadius * 1.3,
+                        state.draggingPom.color
+                    );
+                }
+
+                // 5. Частицы
+                for (let i = state.particles.length - 1; i >= 0; i--) {
+                    const p = state.particles[i];
+                    p.x += p.vx * dt;
+                    p.y += p.vy * dt;
+                    p.vy += 420 * dt;
+                    p.alpha -= 1.3 * dt;
+                    p.rotation += 5.5 * dt;
+
+                    if (p.alpha <= 0) {
+                        state.particles.splice(i, 1);
+                        continue;
+                    }
+
+                    ctx.save();
+                    ctx.globalAlpha = p.alpha;
+                    ctx.translate(p.x, p.y);
+                    ctx.rotate(p.rotation);
+                    ctx.fillStyle = p.color;
+                    ctx.beginPath();
+                    ctx.arc(0, 0, p.size, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.restore();
+                }
             }
 
             requestAnimationFrame(render);
         }
 
-        // Запуск после полной загрузки окна
-        window.onload = function () {
-            initUI();
+        window.addEventListener('DOMContentLoaded', () => {
+            loadProgress();
+            renderLevelButtons();
+            initPompomTray();
+            syncModeButtonUI();
+            syncInstrumentUI();
+            updateTrophyShelf();
+            updateUndoButton();
             resizeCanvas();
             requestAnimationFrame(render);
-        };
+        });
     </script>
 </body>
 </html>
