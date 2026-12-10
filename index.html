@@ -1,0 +1,1051 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Волшебные помпончики для Даши</title>
+    <!-- Подключаем Tailwind CSS для адаптивного интерфейса -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Подключаем округлый дружелюбный шрифт Nunito -->
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
+    <style>
+        * {
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-touch-callout: none;
+        }
+        body {
+            font-family: 'Nunito', sans-serif;
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+            background: linear-gradient(180deg, #FFF8EB 0%, #FFEED6 100%);
+            touch-action: none;
+        }
+        /* Анимация покачивания для подарка и кнопок */
+        @keyframes bounce-gentle {
+            0%, 100% { transform: translateY(0) scale(1); }
+            50% { transform: translateY(-8px) scale(1.03); }
+        }
+        @keyframes wiggle {
+            0%, 100% { transform: rotate(-4deg) scale(1.05); }
+            50% { transform: rotate(4deg) scale(1.05); }
+        }
+        @keyframes pop-in {
+            0% { transform: scale(0.3); opacity: 0; }
+            70% { transform: scale(1.1); opacity: 1; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .animate-bounce-gentle {
+            animation: bounce-gentle 2s infinite ease-in-out;
+        }
+        .animate-wiggle {
+            animation: wiggle 0.6s infinite ease-in-out;
+        }
+        .animate-pop-in {
+            animation: pop-in 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        }
+        .pom-btn {
+            transition: transform 0.15s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.15s;
+        }
+        .pom-btn:active {
+            transform: scale(0.9);
+        }
+        .pom-selected {
+            transform: scale(1.18) translateY(-6px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.18), 0 0 0 4px #FFFFFF, 0 0 0 8px #F59E0B;
+        }
+    </style>
+</head>
+<body class="w-screen h-[100dvh] flex justify-center items-center">
+
+    <!-- Основной вертикальный контейнер (адаптирован под телефон, на ПК центрируется как экран смартфона) -->
+    <div id="app-container" class="relative w-full max-w-md h-full flex flex-col justify-between bg-[#FFFDF8] shadow-2xl overflow-hidden sm:rounded-[2.5rem] sm:h-[94dvh] sm:border-8 sm:border-amber-200/70">
+
+        <!-- Верхняя панель: Полка с призами и выбор фигурки -->
+        <header class="z-10 pt-3 pb-2 px-4 flex flex-col gap-2 bg-gradient-to-b from-amber-100/80 to-transparent">
+            <div class="flex items-center justify-between">
+                <!-- Приветствие -->
+                <div class="flex items-center gap-2 bg-white/90 px-3.5 py-1.5 rounded-full shadow-sm border border-amber-200">
+                    <span class="text-xl">🌟</span>
+                    <span class="font-black text-amber-900 text-base tracking-wide">Для Даши</span>
+                </div>
+
+                <!-- Полка с выигранными призами -->
+                <div id="trophy-shelf" class="flex items-center gap-1.5 bg-white/90 px-3 py-1.5 rounded-full shadow-sm border border-amber-200 min-h-[38px]">
+                    <span class="text-xs font-extrabold text-amber-700/70 mr-0.5">Призы:</span>
+                    <div id="trophies-list" class="flex items-center gap-1 text-lg">
+                        <span class="opacity-30 text-sm">🎁</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Переключатель фигурок (иконки, чтобы малышке было легко нажимать) -->
+            <div id="level-selector" class="flex justify-center gap-2 pt-1">
+                <!-- Кнопки уровней генерируются через JS -->
+            </div>
+        </header>
+
+        <!-- Игровое поле с холстом (Canvas) -->
+        <main id="canvas-wrapper" class="relative flex-1 w-full flex items-center justify-center overflow-hidden">
+            <canvas id="gameCanvas" class="w-full h-full block"></canvas>
+
+            <!-- Переключатель из 3-х музыкальных инструментов (Колокольчик, Пианино, Флейта) -->
+            <div id="instrument-selector" class="absolute top-2 left-4 flex items-center gap-1 bg-white/90 p-1 rounded-full shadow-md border-2 border-amber-200">
+                <button data-inst="bell" aria-label="Колокольчик" class="inst-btn w-9 h-9 rounded-full flex items-center justify-center text-lg opacity-70 hover:opacity-100 transition-all">
+                    🔔
+                </button>
+                <button data-inst="piano" aria-label="Пианино" class="inst-btn w-9 h-9 rounded-full bg-amber-300 shadow-sm flex items-center justify-center text-lg transition-all scale-105">
+                    🎹
+                </button>
+                <button data-inst="flute" aria-label="Флейта" class="inst-btn w-9 h-9 rounded-full flex items-center justify-center text-lg opacity-70 hover:opacity-100 transition-all">
+                    🪈
+                </button>
+            </div>
+
+            <!-- Кнопка очистки текущей фигурки (аккуратная, в углу) -->
+            <button id="reset-btn" aria-label="Начать заново" class="absolute top-2 right-4 w-11 h-11 bg-white/90 hover:bg-white active:scale-90 rounded-full shadow-md border-2 border-amber-200 flex items-center justify-center text-xl transition">
+                🔄
+            </button>
+        </main>
+
+        <!-- Нижняя панель: Корзинка с пушистыми разноцветными помпончиками -->
+        <footer class="z-10 pb-5 pt-2 px-3 bg-gradient-to-t from-amber-100/90 via-amber-50/70 to-transparent">
+            <div class="bg-white/95 rounded-3xl p-3 shadow-lg border-2 border-amber-200/80">
+                <div id="pompom-tray" class="flex items-center justify-around gap-1.5">
+                    <!-- Разноцветные помпоны генерируются через JS -->
+                </div>
+            </div>
+        </footer>
+
+        <!-- Стартовый экран (для разблокировки звука на мобильных устройствах и тёплого приветствия) -->
+        <div id="start-overlay" class="absolute inset-0 z-30 bg-[#FFF9EC]/95 backdrop-blur-sm flex flex-col items-center justify-center p-6 text-center">
+            <div class="animate-bounce-gentle text-7xl mb-4">🎄✨</div>
+            <h1 class="text-3xl font-black text-amber-900 mb-2 leading-tight">
+                Привет, Дашенька!
+            </h1>
+            <p class="text-lg font-bold text-amber-800/80 mb-8 max-w-xs">
+                Украшай фигурки разноцветными помпончиками по краюшку и получай призы!
+            </p>
+            <button id="start-btn" class="w-full max-w-[260px] py-4 px-8 bg-gradient-to-b from-emerald-400 to-emerald-600 hover:from-emerald-500 hover:to-emerald-700 text-white font-black text-2xl rounded-full shadow-[0_8px_0_#047857] active:shadow-[0_2px_0_#047857] active:translate-y-1.5 transition-all flex items-center justify-center gap-3">
+                <span>Играть!</span>
+                <span class="text-2xl">🎈</span>
+            </button>
+        </div>
+
+        <!-- Модальное окно Приза за хорошее исполнение -->
+        <div id="prize-modal" class="hidden absolute inset-0 z-40 bg-amber-950/50 backdrop-blur-sm flex flex-col items-center justify-center p-5 text-center">
+            <div class="animate-pop-in bg-gradient-to-b from-[#FFFDF7] to-[#FFF3D6] w-full max-w-xs rounded-[2rem] p-6 shadow-2xl border-4 border-amber-300 flex flex-col items-center">
+                <div class="bg-amber-200/80 text-amber-900 font-black text-sm px-4 py-1 rounded-full mb-3 uppercase tracking-wider">
+                    Какая умница!
+                </div>
+                
+                <!-- Интерактивный подарок, который открывается при нажатии -->
+                <div id="gift-box-container" class="cursor-pointer my-2 flex flex-col items-center">
+                    <div id="gift-emoji" class="text-8xl animate-wiggle select-none drop-shadow-md">🎁</div>
+                    <p id="gift-hint" class="text-sm font-extrabold text-amber-700 mt-2 animate-pulse">
+                        Нажми на подарок!
+                    </p>
+                </div>
+
+                <!-- Раскрытый приз (изначально скрыт до нажатия на коробку) -->
+                <div id="revealed-prize-container" class="hidden flex-col items-center my-1">
+                    <div id="prize-emoji" class="text-8xl animate-bounce-gentle drop-shadow-lg mb-2">🦄</div>
+                    <h2 id="prize-title" class="text-2xl font-black text-amber-900 mb-1">Волшебный Единорог</h2>
+                    <p class="text-sm font-bold text-amber-700/90">Приз добавлен на твою полочку!</p>
+                </div>
+
+                <button id="next-level-btn" class="mt-5 w-full py-3.5 px-6 bg-gradient-to-b from-amber-400 to-orange-500 text-white font-black text-xl rounded-full shadow-[0_6px_0_#C2410C] active:shadow-[0_2px_0_#C2410C] active:translate-y-1 transition-all flex items-center justify-center gap-2">
+                    <span>Дальше</span>
+                    <span>➡️</span>
+                </button>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        /**
+         * ЗВУКОВОЙ ДВИЖОК (Web Audio API)
+         * Поддерживает 3 музыкальных инструмента:
+         * - 'bell'  (Колокольчик / металлофон)
+         * - 'piano' (Мягкое пианино)
+         * - 'flute' (Нежная флейта)
+         */
+        class SoundFX {
+            constructor() {
+                this.ctx = null;
+                this.instrument = 'piano';
+            }
+
+            init() {
+                if (!this.ctx) {
+                    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                    this.ctx = new AudioCtx();
+                }
+                if (this.ctx.state === 'suspended') {
+                    this.ctx.resume();
+                }
+            }
+
+            setInstrument(inst) {
+                this.instrument = inst;
+                this.init();
+                // Проигрываем короткий аккорд выбранного инструмента
+                const previewNotes = [523.25, 659.25, 783.99];
+                previewNotes.forEach((f, idx) => {
+                    setTimeout(() => this.playPlace(f, 0.28), idx * 90);
+                });
+            }
+
+            // Мягкий звук выбора цвета (играет ноту выбранного шарика)
+            playSelect(freq = 600) {
+                this.playPlace(freq, 0.25);
+            }
+
+            // Звук ноты выбранного инструмента при постановке помпона
+            playPlace(freq = 523.25, duration = 0.55) {
+                this.init();
+                const now = this.ctx.currentTime;
+
+                if (this.instrument === 'bell') {
+                    // 1. КОЛОКОЛЬЧИК: чистый звон с высоким обертоном
+                    const osc = this.ctx.createOscillator();
+                    const overtone = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    const overtoneGain = this.ctx.createGain();
+
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(freq, now);
+
+                    overtone.type = 'sine';
+                    overtone.frequency.setValueAtTime(freq * 2, now);
+
+                    gain.gain.setValueAtTime(0.01, now);
+                    gain.gain.linearRampToValueAtTime(0.28, now + 0.015);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+                    overtoneGain.gain.setValueAtTime(0.07, now);
+                    overtoneGain.gain.exponentialRampToValueAtTime(0.001, now + duration * 0.45);
+
+                    osc.connect(gain);
+                    overtone.connect(overtoneGain);
+                    overtoneGain.connect(gain);
+                    gain.connect(this.ctx.destination);
+
+                    osc.start(now);
+                    overtone.start(now);
+                    osc.stop(now + duration + 0.02);
+                    overtone.stop(now + duration + 0.02);
+
+                } else if (this.instrument === 'piano') {
+                    // 2. ПИАНИНО: тёплый тембр с мягким фильтром и плавным затуханием
+                    const osc1 = this.ctx.createOscillator();
+                    const osc2 = this.ctx.createOscillator();
+                    const filter = this.ctx.createBiquadFilter();
+                    const gain = this.ctx.createGain();
+
+                    osc1.type = 'triangle';
+                    osc1.frequency.setValueAtTime(freq, now);
+
+                    osc2.type = 'sawtooth';
+                    osc2.frequency.setValueAtTime(freq, now);
+
+                    filter.type = 'lowpass';
+                    filter.frequency.setValueAtTime(freq * 3.5, now);
+                    filter.frequency.exponentialRampToValueAtTime(freq * 1.2, now + duration);
+
+                    gain.gain.setValueAtTime(0.01, now);
+                    gain.gain.linearRampToValueAtTime(0.26, now + 0.02);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + duration * 1.15);
+
+                    const subGain = this.ctx.createGain();
+                    subGain.gain.setValueAtTime(0.08, now);
+
+                    osc1.connect(filter);
+                    osc2.connect(subGain);
+                    subGain.connect(filter);
+                    filter.connect(gain);
+                    gain.connect(this.ctx.destination);
+
+                    osc1.start(now);
+                    osc2.start(now);
+                    osc1.stop(now + duration * 1.15 + 0.02);
+                    osc2.stop(now + duration * 1.15 + 0.02);
+
+                } else if (this.instrument === 'flute') {
+                    // 3. ФЛЕЙТА: певучий мягкий звук с плавным нарастанием и лёгким вибрато
+                    const osc = this.ctx.createOscillator();
+                    const vibrato = this.ctx.createOscillator();
+                    const vibratoGain = this.ctx.createGain();
+                    const gain = this.ctx.createGain();
+
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(freq, now);
+
+                    vibrato.type = 'sine';
+                    vibrato.frequency.setValueAtTime(5.5, now);
+                    vibratoGain.gain.setValueAtTime(4, now);
+
+                    vibrato.connect(vibratoGain);
+                    vibratoGain.connect(osc.frequency);
+
+                    gain.gain.setValueAtTime(0.01, now);
+                    gain.gain.linearRampToValueAtTime(0.26, now + 0.07);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + duration * 1.1);
+
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+
+                    osc.start(now);
+                    vibrato.start(now);
+                    osc.stop(now + duration * 1.1 + 0.02);
+                    vibrato.stop(now + duration * 1.1 + 0.02);
+                }
+            }
+
+            // Радостная мелодия победы / открытия приза
+            playFanfare() {
+                this.init();
+                const melody = [
+                    { f: 523.25, t: 0, d: 0.15 },
+                    { f: 659.25, t: 0.12, d: 0.15 },
+                    { f: 783.99, t: 0.24, d: 0.15 },
+                    { f: 1046.50, t: 0.36, d: 0.45 }
+                ];
+                const now = this.ctx.currentTime;
+                melody.forEach(n => {
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(n.f, now + n.t);
+                    gain.gain.setValueAtTime(0.22, now + n.t);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + n.t + n.d);
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start(now + n.t);
+                    osc.stop(now + n.t + n.d + 0.02);
+                });
+            }
+        }
+
+        const sound = new SoundFX();
+
+        /**
+         * ПАЛИТРА ПУШИСТЫХ ПОМПОНЧИКОВ (каждый цвет — своя нота мажорной пентатоники)
+         */
+        const POMPOM_COLORS = [
+            { id: 'red',    main: '#EF4444', light: '#FCA5A5', dark: '#B91C1C', name: 'Красный',   freq: 523.25, noteName: 'До' },
+            { id: 'yellow', main: '#FACC15', light: '#FEF08A', dark: '#CA8A04', name: 'Жёлтый',    freq: 587.33, noteName: 'Ре' },
+            { id: 'blue',   main: '#3B82F6', light: '#93C5FD', dark: '#1D4ED8', name: 'Синий',     freq: 659.25, noteName: 'Ми' },
+            { id: 'purple', main: '#A855F7', light: '#D8B4FE', dark: '#7E22CE', name: 'Сиреневый', freq: 783.99, noteName: 'Соль' },
+            { id: 'green',  main: '#22C55E', light: '#86EFAC', dark: '#15803D', name: 'Зелёный',   freq: 880.00, noteName: 'Ля' },
+            { id: 'pink',   main: '#EC4899', light: '#F9A8D4', dark: '#BE185D', name: 'Розовый',   freq: 1046.50, noteName: 'До₂' }
+        ];
+
+        /**
+         * КОЛЛЕКЦИЯ ПРИЗОВ ДЛЯ ДАШИ
+         */
+        const PRIZES = [
+            { emoji: '🦄', title: 'Волшебный Единорог' },
+            { emoji: '👑', title: 'Корона Принцессы' },
+            { emoji: '🐱', title: 'Пушистый Котёнок' },
+            { emoji: '🧚‍♀️', title: 'Волшебная Фея' },
+            { emoji: '🧸', title: 'Плюшевый Мишка' },
+            { emoji: '🌈', title: 'Радужное Облачко' }
+        ];
+
+        /**
+         * ФИГУРКИ И ТОЧКИ КОНТУРА (нормализованные координаты от -1 до 1)
+         * Вдохновлено тем, как аккуратно Даша выкладывает помпоны по краюшкам!
+         */
+        const LEVELS = [
+            {
+                id: 'tree',
+                icon: '🎄',
+                name: 'Ёлочка',
+                fillColor: '#65C466',
+                strokeColor: '#3E9B40',
+                // Вершины полигона ёлочки
+                polygon: [
+                    [0, -0.85],
+                    [0.32, -0.45], [0.16, -0.45],
+                    [0.52, -0.05], [0.28, -0.05],
+                    [0.72, 0.38],  [0.42, 0.38],
+                    [0.85, 0.80],  [-0.85, 0.80],
+                    [-0.42, 0.38], [-0.72, 0.38],
+                    [-0.28, -0.05],[-0.52, -0.05],
+                    [-0.16, -0.45],[-0.32, -0.45]
+                ],
+                // Точки для помпончиков чётко по кончикам веточек и краям
+                spots: [
+                    [0, -0.78],
+                    [0.26, -0.46], [-0.26, -0.46],
+                    [0.45, -0.06], [-0.45, -0.06],
+                    [0.64, 0.36],  [-0.64, 0.36],
+                    [0.76, 0.76],  [-0.76, 0.76],
+                    [0.38, 0.77],  [0, 0.77], [-0.38, 0.77]
+                ]
+            },
+            {
+                id: 'star',
+                icon: '⭐',
+                name: 'Звёздочка',
+                fillColor: '#FDE047',
+                strokeColor: '#EAB308',
+                polygon: (() => {
+                    const pts = [];
+                    for (let i = 0; i < 10; i++) {
+                        const r = i % 2 === 0 ? 0.88 : 0.40;
+                        const a = (i * Math.PI / 5) - Math.PI / 2;
+                        pts.push([Math.cos(a) * r, Math.sin(a) * r]);
+                    }
+                    return pts;
+                })(),
+                spots: (() => {
+                    const pts = [];
+                    for (let i = 0; i < 10; i++) {
+                        const r = i % 2 === 0 ? 0.78 : 0.42;
+                        const a = (i * Math.PI / 5) - Math.PI / 2;
+                        pts.push([Math.cos(a) * r, Math.sin(a) * r]);
+                    }
+                    return pts;
+                })()
+            },
+            {
+                id: 'heart',
+                icon: '💖',
+                name: 'Сердечко',
+                fillColor: '#FB7185',
+                strokeColor: '#E11D48',
+                polygon: (() => {
+                    const pts = [];
+                    for (let t = 0; t < Math.PI * 2; t += 0.15) {
+                        const x = 16 * Math.pow(Math.sin(t), 3);
+                        const y = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t));
+                        pts.push([x / 18, y / 18 - 0.05]);
+                    }
+                    return pts;
+                })(),
+                spots: (() => {
+                    const pts = [];
+                    const count = 12;
+                    for (let i = 0; i < count; i++) {
+                        const t = (i / count) * Math.PI * 2;
+                        const x = 16 * Math.pow(Math.sin(t), 3);
+                        const y = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t));
+                        pts.push([(x / 18) * 0.88, (y / 18) * 0.88 - 0.05]);
+                    }
+                    return pts;
+                })()
+            },
+            {
+                id: 'crown',
+                icon: '👑',
+                name: 'Корона',
+                fillColor: '#FBBF24',
+                strokeColor: '#D97706',
+                polygon: [
+                    [-0.80, 0.65],
+                    [-0.85, -0.35],
+                    [-0.42, 0.10],
+                    [0, -0.60],
+                    [0.42, 0.10],
+                    [0.85, -0.35],
+                    [0.80, 0.65]
+                ],
+                spots: [
+                    [-0.80, -0.26],
+                    [-0.42, 0.12],
+                    [0, -0.50],
+                    [0.42, 0.12],
+                    [0.80, -0.26],
+                    [-0.72, 0.58],
+                    [-0.36, 0.58],
+                    [0, 0.58],
+                    [0.36, 0.58],
+                    [0.72, 0.58]
+                ]
+            },
+            {
+                id: 'butterfly',
+                icon: '🦋',
+                name: 'Бабочка',
+                fillColor: '#C084FC',
+                strokeColor: '#9333EA',
+                polygon: [
+                    [0, -0.35],
+                    [0.35, -0.75], [0.85, -0.55], [0.80, -0.05], [0.40, 0.08],
+                    [0.75, 0.35],  [0.60, 0.75],  [0.15, 0.65],  [0, 0.45],
+                    [-0.15, 0.65], [-0.60, 0.75], [-0.75, 0.35], [-0.40, 0.08],
+                    [-0.80, -0.05],[-0.85, -0.55],[-0.35, -0.75]
+                ],
+                spots: [
+                    [0.35, -0.65], [0.76, -0.48], [0.72, -0.10],
+                    [0.65, 0.36],  [0.54, 0.66],
+                    [-0.35, -0.65],[-0.76, -0.48],[-0.72, -0.10],
+                    [-0.65, 0.36], [-0.54, 0.66],
+                    [0, -0.22], [0, 0.12], [0, 0.42]
+                ]
+            }
+        ];
+
+        /**
+         * СОСТОЯНИЕ ИГРЫ
+         */
+        const state = {
+            currentLevelIdx: 0,
+            selectedColor: POMPOM_COLORS[0],
+            placedPomPoms: [], // Массив объектов { spotIdx, color, scale, wobble }
+            draggingPom: null, // { color, x, y }
+            particles: [],     // Искорки и конфетти
+            unlockedPrizes: [],
+            isLevelComplete: false,
+            giftOpened: false,
+            pulseTime: 0
+        };
+
+        // Ссылки на DOM-элементы
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        const canvasWrapper = document.getElementById('canvas-wrapper');
+        const levelSelectorEl = document.getElementById('level-selector');
+        const pompomTrayEl = document.getElementById('pompom-tray');
+        const trophiesListEl = document.getElementById('trophies-list');
+        const prizeModalEl = document.getElementById('prize-modal');
+        const giftBoxContainer = document.getElementById('gift-box-container');
+        const revealedPrizeContainer = document.getElementById('revealed-prize-container');
+
+        // Геометрия текущей области отрисовки фигуры
+        let shapeMetrics = { cx: 0, cy: 0, radius: 100, spotRadius: 18 };
+
+        /**
+         * ИНИЦИАЛИЗАЦИЯ ИНТЕРФЕЙСА
+         */
+        function initUI() {
+            // Создаём кнопки выбора фигурок
+            levelSelectorEl.innerHTML = '';
+            LEVELS.forEach((lvl, idx) => {
+                const btn = document.createElement('button');
+                btn.className = `w-12 h-12 rounded-2xl text-2xl flex items-center justify-center shadow-sm border-2 transition-all ${
+                    idx === state.currentLevelIdx
+                        ? 'bg-amber-300 border-amber-500 scale-110 shadow-md'
+                        : 'bg-white/90 border-amber-200 opacity-80 hover:opacity-100'
+                }`;
+                btn.textContent = lvl.icon;
+                btn.setAttribute('aria-label', lvl.name);
+                btn.addEventListener('click', () => {
+                    sound.playSelect();
+                    loadLevel(idx);
+                });
+                levelSelectorEl.appendChild(btn);
+            });
+
+            // Создаём корзинку с разноцветными пушистыми помпонами
+            pompomTrayEl.innerHTML = '';
+            POMPOM_COLORS.forEach(col => {
+                const btn = document.createElement('button');
+                btn.dataset.colorId = col.id;
+                btn.className = `pom-btn relative w-12 h-12 sm:w-14 sm:h-14 rounded-full flex items-center justify-center focus:outline-none ${
+                    state.selectedColor.id === col.id ? 'pom-selected' : 'shadow-md'
+                }`;
+                btn.style.background = `radial-gradient(circle at 35% 35%, ${col.light}, ${col.main} 60%, ${col.dark})`;
+                btn.setAttribute('aria-label', col.name);
+
+                // Внутренний SVG-блик для пушистого эффекта
+                btn.innerHTML = `
+                    <span class="w-3.5 h-3.5 rounded-full bg-white/40 absolute top-2 left-2.5 blur-[1px]"></span>
+                `;
+
+                // Нажатие выбирает цвет
+                btn.addEventListener('pointerdown', (e) => {
+                    e.preventDefault();
+                    selectColor(col);
+                    // Если пользователь начал тянуть прямо из корзинки на холст
+                    const rect = canvas.getBoundingClientRect();
+                    state.draggingPom = {
+                        color: col,
+                        x: e.clientX - rect.left,
+                        y: e.clientY - rect.top
+                    };
+                });
+
+                pompomTrayEl.appendChild(btn);
+            });
+        }
+
+        function selectColor(col) {
+            state.selectedColor = col;
+            sound.playSelect(col.freq);
+            document.querySelectorAll('#pompom-tray button').forEach(btn => {
+                if (btn.dataset.colorId === col.id) {
+                    btn.classList.add('pom-selected');
+                } else {
+                    btn.classList.remove('pom-selected');
+                }
+            });
+        }
+
+        function loadLevel(idx) {
+            state.currentLevelIdx = idx;
+            state.placedPomPoms = [];
+            state.isLevelComplete = false;
+            state.draggingPom = null;
+            initUI();
+            resizeCanvas();
+        }
+
+        /**
+         * АДАПТАЦИЯ РАЗМЕРА ХОЛСТА ПОД ЭКРАН
+         */
+        function resizeCanvas() {
+            const dpr = window.devicePixelRatio || 1;
+            const rect = canvasWrapper.getBoundingClientRect();
+            canvas.width = rect.width * dpr;
+            canvas.height = rect.height * dpr;
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+            shapeMetrics.cx = rect.width / 2;
+            shapeMetrics.cy = rect.height / 2;
+            shapeMetrics.radius = Math.min(rect.width, rect.height) * 0.43;
+            shapeMetrics.spotRadius = Math.max(17, shapeMetrics.radius * 0.13);
+        }
+
+        window.addEventListener('resize', resizeCanvas);
+
+        /**
+         * ПЕРЕВОД КООРДИНАТ ТОЧКИ ФИГУРЫ В ЭКРАННЫЕ ПИКСЕЛИ
+         */
+        function getScreenPos(normPt) {
+            return {
+                x: shapeMetrics.cx + normPt[0] * shapeMetrics.radius,
+                y: shapeMetrics.cy + normPt[1] * shapeMetrics.radius
+            };
+        }
+
+        /**
+         * ПОСТАНОВКА ПОМПОНА НА КОНТУР
+         */
+        function placePomPomAtSpot(spotIdx, color) {
+            if (state.isLevelComplete) return;
+
+            // Проверяем, есть ли уже помпон на этой точке — если есть, заменяем цвет с радостным эффектом!
+            const existingIdx = state.placedPomPoms.findIndex(p => p.spotIdx === spotIdx);
+            if (existingIdx !== -1) {
+                state.placedPomPoms[existingIdx].color = color;
+                state.placedPomPoms[existingIdx].scale = 1.45; // Пружинистый отскок
+            } else {
+                state.placedPomPoms.push({
+                    spotIdx,
+                    color,
+                    scale: 1.5,
+                    seed: Math.random() * 100
+                });
+            }
+
+            sound.playPlace(color.freq);
+
+            // Создаём салют из звёздочек вокруг поставленного помпона
+            const level = LEVELS[state.currentLevelIdx];
+            const pos = getScreenPos(level.spots[spotIdx]);
+            spawnSparkles(pos.x, pos.y, color.main, 14);
+
+            // Проверяем, все ли точки по контуру заполнены
+            if (state.placedPomPoms.length >= level.spots.length) {
+                state.isLevelComplete = true;
+                setTimeout(playContourMelodyAndWin, 450);
+            }
+        }
+
+        /**
+         * ПРОИГРЫВАНИЕ МЕЛОДИИ ПО КОНТУРУ И ПРАЗДНОВАНИЕ ПОБЕДЫ
+         * Шарики по очереди подпрыгивают и звучат своими нотами, превращая поделку в песенку!
+         */
+        function playContourMelodyAndWin() {
+            const level = LEVELS[state.currentLevelIdx];
+            // Сортируем поставленные шарики по порядку точек на контуре
+            const orderedPoms = [...state.placedPomPoms].sort((a, b) => a.spotIdx - b.spotIdx);
+            const stepDelay = 210; // мс между нотами
+
+            orderedPoms.forEach((pom, idx) => {
+                setTimeout(() => {
+                    // Если уровень уже переключили, не проигрываем старую мелодию
+                    if (!state.isLevelComplete) return;
+                    pom.scale = 1.55;
+                    sound.playPlace(pom.color.freq);
+                    const pos = getScreenPos(level.spots[pom.spotIdx]);
+                    spawnSparkles(pos.x, pos.y, pom.color.main, 8);
+                }, idx * stepDelay);
+            });
+
+            // После завершения мелодии открываем окно с подарком
+            setTimeout(() => {
+                if (state.isLevelComplete) {
+                    triggerWinCelebration();
+                }
+            }, orderedPoms.length * stepDelay + 400);
+        }
+
+        /**
+         * ПРАЗДНОВАНИЕ ПОБЕДЫ И ВЫДАЧА ПРИЗА
+         */
+        function triggerWinCelebration() {
+            sound.playFanfare();
+            // Большой салют по всему экрану
+            for (let i = 0; i < 65; i++) {
+                const col = POMPOM_COLORS[i % POMPOM_COLORS.length].main;
+                spawnSparkles(
+                    shapeMetrics.cx + (Math.random() - 0.5) * shapeMetrics.radius * 1.6,
+                    shapeMetrics.cy + (Math.random() - 0.5) * shapeMetrics.radius * 1.6,
+                    col,
+                    1
+                );
+            }
+
+            // Выбираем новый приз для Даши
+            const nextPrize = PRIZES[state.unlockedPrizes.length % PRIZES.length];
+            state.giftOpened = false;
+
+            document.getElementById('gift-emoji').textContent = '🎁';
+            document.getElementById('gift-hint').classList.remove('hidden');
+            giftBoxContainer.classList.remove('hidden');
+            revealedPrizeContainer.classList.add('hidden');
+            revealedPrizeContainer.classList.remove('flex');
+
+            document.getElementById('prize-emoji').textContent = nextPrize.emoji;
+            document.getElementById('prize-title').textContent = nextPrize.title;
+
+            prizeModalEl.classList.remove('hidden');
+        }
+
+        // Открытие подарка по нажатию
+        giftBoxContainer.addEventListener('click', () => {
+            if (state.giftOpened) return;
+            state.giftOpened = true;
+            sound.playFanfare();
+
+            giftBoxContainer.classList.add('hidden');
+            revealedPrizeContainer.classList.remove('hidden');
+            revealedPrizeContainer.classList.add('flex');
+
+            const prizeEmoji = document.getElementById('prize-emoji').textContent;
+            state.unlockedPrizes.push(prizeEmoji);
+            updateTrophyShelf();
+        });
+
+        function updateTrophyShelf() {
+            trophiesListEl.innerHTML = '';
+            state.unlockedPrizes.forEach(emoji => {
+                const span = document.createElement('span');
+                span.className = 'animate-pop-in inline-block';
+                span.textContent = emoji;
+                trophiesListEl.appendChild(span);
+            });
+        }
+
+        // Переход к следующей фигурке
+        document.getElementById('next-level-btn').addEventListener('click', () => {
+            // Если ребёнок сразу нажал «Дальше», не кликнув по коробке, всё равно засчитываем приз!
+            if (!state.giftOpened) {
+                const prizeEmoji = document.getElementById('prize-emoji').textContent;
+                state.unlockedPrizes.push(prizeEmoji);
+                updateTrophyShelf();
+            }
+            prizeModalEl.classList.add('hidden');
+            sound.playSelect();
+            const nextIdx = (state.currentLevelIdx + 1) % LEVELS.length;
+            loadLevel(nextIdx);
+        });
+
+        /**
+         * ОБРАБОТКА КАСАНИЙ И ПЕРЕТАСКИВАНИЯ (Touch & Mouse)
+         * Работает и по нажатию (тапу), и по перетаскиванию пальчиком.
+         */
+        function getCanvasCoords(clientX, clientY) {
+            const rect = canvas.getBoundingClientRect();
+            return {
+                x: clientX - rect.left,
+                y: clientY - rect.top
+            };
+        }
+
+        function findNearestSpot(x, y, maxDist) {
+            const level = LEVELS[state.currentLevelIdx];
+            let bestIdx = -1;
+            let bestDist = maxDist;
+            level.spots.forEach((pt, idx) => {
+                const pos = getScreenPos(pt);
+                const d = Math.hypot(pos.x - x, pos.y - y);
+                if (d < bestDist) {
+                    bestDist = d;
+                    bestIdx = idx;
+                }
+            });
+            return bestIdx;
+        }
+
+        canvas.addEventListener('pointerdown', (e) => {
+            e.preventDefault();
+            sound.init();
+            const { x, y } = getCanvasCoords(e.clientX, e.clientY);
+
+            // Проверяем, нажала ли Даша прямо на кружочек контура (удобный режим «тапнул и готово»)
+            const spotIdx = findNearestSpot(x, y, shapeMetrics.spotRadius * 1.65);
+            if (spotIdx !== -1) {
+                placePomPomAtSpot(spotIdx, state.selectedColor);
+                return;
+            }
+
+            // Иначе начинаем перетаскивание выбранного помпона
+            state.draggingPom = {
+                color: state.selectedColor,
+                x,
+                y
+            };
+        });
+
+        window.addEventListener('pointermove', (e) => {
+            if (!state.draggingPom) return;
+            const { x, y } = getCanvasCoords(e.clientX, e.clientY);
+            state.draggingPom.x = x;
+            state.draggingPom.y = y;
+
+            // Магнитное прилипание, если пальчик проносит помпон близко к контуру
+            const spotIdx = findNearestSpot(x, y, shapeMetrics.spotRadius * 1.45);
+            if (spotIdx !== -1) {
+                const alreadyFilled = state.placedPomPoms.some(p => p.spotIdx === spotIdx);
+                if (!alreadyFilled) {
+                    placePomPomAtSpot(spotIdx, state.draggingPom.color);
+                    state.draggingPom = null;
+                }
+            }
+        });
+
+        window.addEventListener('pointerup', (e) => {
+            if (!state.draggingPom) return;
+            const { x, y } = getCanvasCoords(e.clientX, e.clientY);
+            const spotIdx = findNearestSpot(x, y, shapeMetrics.spotRadius * 1.75);
+            if (spotIdx !== -1) {
+                placePomPomAtSpot(spotIdx, state.draggingPom.color);
+            }
+            state.draggingPom = null;
+        });
+
+        // Кнопка «Начать заново» для текущей фигурки
+        document.getElementById('reset-btn').addEventListener('click', () => {
+            sound.playSelect();
+            state.placedPomPoms = [];
+            state.isLevelComplete = false;
+        });
+
+        // Переключение музыкальных инструментов (Колокольчик, Пианино, Флейта)
+        document.querySelectorAll('.inst-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const inst = btn.dataset.inst;
+                sound.setInstrument(inst);
+                document.querySelectorAll('.inst-btn').forEach(b => {
+                    if (b.dataset.inst === inst) {
+                        b.classList.add('bg-amber-300', 'shadow-sm', 'scale-105');
+                        b.classList.remove('opacity-70');
+                    } else {
+                        b.classList.remove('bg-amber-300', 'shadow-sm', 'scale-105');
+                        b.classList.add('opacity-70');
+                    }
+                });
+            });
+        });
+
+        // Кнопка старта
+        document.getElementById('start-btn').addEventListener('click', () => {
+            sound.init();
+            sound.playFanfare();
+            document.getElementById('start-overlay').classList.add('hidden');
+            resizeCanvas();
+        });
+
+        /**
+         * СИСТЕМА ЧАСТИЦ (Блёстки и конфетти)
+         */
+        function spawnSparkles(x, y, color, count) {
+            for (let i = 0; i < count; i++) {
+                const angle = Math.random() * Math.PI * 2;
+                const speed = 1.5 + Math.random() * 4.5;
+                state.particles.push({
+                    x,
+                    y,
+                    vx: Math.cos(angle) * speed,
+                    vy: Math.sin(angle) * speed - 1.5,
+                    size: 4 + Math.random() * 5,
+                    color,
+                    alpha: 1,
+                    rotation: Math.random() * Math.PI
+                });
+            }
+        }
+
+        /**
+         * ОТРИСОВКА ПУШИСТОГО ПОМПОНЧИКА НА CANVAS
+         */
+        function drawFluffyPomPom(x, y, radius, colorObj, seed = 0) {
+            ctx.save();
+            ctx.translate(x, y);
+
+            // Мягкая тень под помпончиком (эффект объёмной поделки из бумаги и фетра)
+            ctx.beginPath();
+            ctx.arc(2, 4, radius, 0, Math.PI * 2);
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.16)';
+            ctx.fill();
+
+            // Пушистый волнистый край (ворсинки)
+            const spikes = 18;
+            ctx.beginPath();
+            for (let i = 0; i <= spikes * 2; i++) {
+                const angle = (i / (spikes * 2)) * Math.PI * 2;
+                const wave = i % 2 === 0 ? radius * 1.06 : radius * 0.92;
+                const px = Math.cos(angle) * wave;
+                const py = Math.sin(angle) * wave;
+                if (i === 0) ctx.moveTo(px, py);
+                else ctx.lineTo(px, py);
+            }
+            ctx.closePath();
+
+            const grad = ctx.createRadialGradient(-radius * 0.3, -radius * 0.3, radius * 0.1, 0, 0, radius * 1.1);
+            grad.addColorStop(0, colorObj.light);
+            grad.addColorStop(0.55, colorObj.main);
+            grad.addColorStop(1, colorObj.dark);
+            ctx.fillStyle = grad;
+            ctx.fill();
+
+            // Маленький светлый блик
+            ctx.beginPath();
+            ctx.arc(-radius * 0.28, -radius * 0.28, radius * 0.24, 0, Math.PI * 2);
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.35)';
+            ctx.fill();
+
+            ctx.restore();
+        }
+
+        /**
+         * ГЛАВНЫЙ ЦИКЛ ОТРИСОВКИ (60 FPS)
+         */
+        function render(timestamp) {
+            state.pulseTime = timestamp * 0.004;
+            const width = canvas.clientWidth;
+            const height = canvas.clientHeight;
+
+            ctx.clearRect(0, 0, width, height);
+
+            const level = LEVELS[state.currentLevelIdx];
+
+            // 1. Рисуем бумажную фигурку с мягкой тенью
+            ctx.save();
+            ctx.shadowColor = 'rgba(120, 80, 20, 0.16)';
+            ctx.shadowBlur = 18;
+            ctx.shadowOffsetY = 8;
+
+            ctx.beginPath();
+            level.polygon.forEach((pt, i) => {
+                const pos = getScreenPos(pt);
+                if (i === 0) ctx.moveTo(pos.x, pos.y);
+                else ctx.lineTo(pos.x, pos.y);
+            });
+            ctx.closePath();
+            ctx.fillStyle = level.fillColor;
+            ctx.fill();
+
+            // Убираем тень для обводки
+            ctx.shadowColor = 'transparent';
+            ctx.lineWidth = 6;
+            ctx.lineJoin = 'round';
+            ctx.strokeStyle = level.strokeColor;
+            ctx.stroke();
+
+            // Внутренняя декоративная пунктирная строчка вдоль края (подчёркивает контур!)
+            ctx.lineWidth = 2.5;
+            ctx.setLineDash([6, 8]);
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.55)';
+            ctx.stroke();
+            ctx.setLineDash([]);
+            ctx.restore();
+
+            // 2. Рисуем кружочки-подсказки по контуру для помпончиков
+            const pulseScale = 1 + Math.sin(state.pulseTime) * 0.07;
+            level.spots.forEach((pt, idx) => {
+                const isFilled = state.placedPomPoms.some(p => p.spotIdx === idx);
+                if (isFilled) return;
+
+                const pos = getScreenPos(pt);
+                const r = shapeMetrics.spotRadius * pulseScale;
+
+                ctx.save();
+                ctx.beginPath();
+                ctx.arc(pos.x, pos.y, r, 0, Math.PI * 2);
+                ctx.fillStyle = 'rgba(255, 255, 255, 0.72)';
+                ctx.fill();
+
+                ctx.lineWidth = 2.5;
+                ctx.setLineDash([5, 5]);
+                ctx.strokeStyle = 'rgba(120, 70, 20, 0.45)';
+                ctx.stroke();
+                ctx.restore();
+            });
+
+            // 3. Рисуем уже расставленные помпончики
+            state.placedPomPoms.forEach(pom => {
+                // Плавное возвращение масштаба к 1 после пружинистого эффекта
+                if (pom.scale > 1) {
+                    pom.scale += (1 - pom.scale) * 0.18;
+                    if (Math.abs(pom.scale - 1) < 0.01) pom.scale = 1;
+                }
+                const pos = getScreenPos(level.spots[pom.spotIdx]);
+                drawFluffyPomPom(pos.x, pos.y, shapeMetrics.spotRadius * 1.15 * pom.scale, pom.color, pom.seed);
+            });
+
+            // 4. Рисуем помпончик, который Даша тянет пальчиком
+            if (state.draggingPom) {
+                drawFluffyPomPom(
+                    state.draggingPom.x,
+                    state.draggingPom.y - 20, // Чуть выше пальчика, чтобы было хорошо видно!
+                    shapeMetrics.spotRadius * 1.35,
+                    state.draggingPom.color
+                );
+            }
+
+            // 5. Обновляем и рисуем блёстки / конфетти
+            for (let i = state.particles.length - 1; i >= 0; i--) {
+                const p = state.particles[i];
+                p.x += p.vx;
+                p.y += p.vy;
+                p.vy += 0.12; // Лёгкая гравитация
+                p.alpha -= 0.022;
+                p.rotation += 0.1;
+
+                if (p.alpha <= 0) {
+                    state.particles.splice(i, 1);
+                    continue;
+                }
+
+                ctx.save();
+                ctx.globalAlpha = p.alpha;
+                ctx.translate(p.x, p.y);
+                ctx.rotate(p.rotation);
+                ctx.fillStyle = p.color;
+                ctx.beginPath();
+                ctx.arc(0, 0, p.size, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+            }
+
+            requestAnimationFrame(render);
+        }
+
+        // Запуск после полной загрузки окна
+        window.onload = function () {
+            initUI();
+            resizeCanvas();
+            requestAnimationFrame(render);
+        };
+    </script>
+</body>
+</html>
